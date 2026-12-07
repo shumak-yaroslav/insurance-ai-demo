@@ -20,7 +20,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
-from . import certificate, config, intake, legal, llm, meetlog, photos, pipeline, registry
+from . import certificate, config, intake, itsm, legal, llm, meetlog, photos, pipeline, registry
 
 STATIC = config.ROOT / "app" / "static"
 
@@ -385,6 +385,59 @@ async def legal_export(req: Request):
         return _err(e, 409)
 
 
+# ---------------------------------------------------------------- UC 05 ITSM
+async def itsm_chat(req: Request):
+    body = await req.json()
+    try:
+        return _json(await heavy(itsm.chat, body.get("session"), body.get("text", ""), body.get("actor") or "insurer.staff"))
+    except ValueError as e:
+        return _err(e, 400)
+    except Exception as e:
+        return _err(e)
+
+
+async def itsm_feedback(req: Request):
+    try:
+        return _json(itsm.feedback(req.path_params["sid"], bool((await req.json()).get("resolved"))))
+    except ValueError as e:
+        return _err(e, 400)
+
+
+async def itsm_stats(_: Request):
+    return _json(itsm.chat_stats())
+
+
+async def itsm_replay(req: Request):
+    return _json(itsm.start_replay(req.query_params.get("actor", "service.manager")))
+
+
+async def itsm_report(_: Request):
+    return _json(await run_in_threadpool(itsm.report))
+
+
+async def itsm_forma4(req: Request):
+    try:
+        data, name = itsm.forma4_zip(req.path_params["name"])
+    except KeyError as e:
+        return _err(e, 404)
+    except Exception:
+        return _json({"error": "the archived file is damaged"}, 409)
+    return Response(data, media_type="application/zip", headers={"content-disposition": f'attachment; filename="{name}"'})
+
+
+async def itsm_summary(req: Request):
+    try:
+        return _json(await heavy(itsm.summarise, req.path_params["tid"]))
+    except KeyError as e:
+        return _err(e, 404)
+    except Exception as e:
+        return _err(e)
+
+
+async def itsm_recurring(_: Request):
+    return _json({"clusters": await run_in_threadpool(itsm.recurring)})
+
+
 # ---------------------------------------------------------------- shared
 async def run_all(req: Request):
     actor = req.query_params.get("actor", "operator")
@@ -402,6 +455,8 @@ def _reset():
     meetlog.init()
     photos.init()
     legal.init()
+    itsm.init()
+    itsm.JOB.update(running=False, done=0, total=0, error=None, started=None, finished=None)
     photos.JOB.update(running=False, done=0, total=0, started=None, finished=None, error=None)
     for p in (config.GENERATED_DIR, config.UPLOADS_DIR):
         if p.exists():
@@ -468,6 +523,14 @@ routes = [
     Route("/api/legal/{did}/analyse", legal_analyse, methods=["POST"]),
     Route("/api/legal/{did}/export.md", legal_export),
     Route("/api/legal/{did}", legal_get),
+    Route("/api/itsm/chat", itsm_chat, methods=["POST"]),
+    Route("/api/itsm/chat/{sid}/feedback", itsm_feedback, methods=["POST"]),
+    Route("/api/itsm/stats", itsm_stats),
+    Route("/api/itsm/replay", itsm_replay, methods=["POST"]),
+    Route("/api/itsm/report", itsm_report),
+    Route("/api/itsm/forma4/{name}.zip", itsm_forma4),
+    Route("/api/itsm/agent/summary/{tid}", itsm_summary),
+    Route("/api/itsm/agent/recurring", itsm_recurring),
     Route("/api/registry", reg),
     Route("/api/findings/{fid:int}/review", review, methods=["POST"]),
     Route("/api/audit", audit),
@@ -477,4 +540,5 @@ registry.init()
 meetlog.init()
 photos.init()
 legal.init()
+itsm.init()
 app = Starlette(routes=routes, middleware=[Middleware(PasswordGate)])

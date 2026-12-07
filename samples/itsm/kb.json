@@ -1,0 +1,86 @@
+[
+ {
+  "id": "KB-01",
+  "category": "forma4",
+  "title": {
+   "az": "Forma 4 sorğusu",
+   "en": "Forma 4 request"
+  },
+  "answer": {
+   "az": "Forma 4 üçün zərərvuran DQN, zərərçəkən DQN və hadisə tarixi lazımdır. Bot formanı arxivdən tapıb ZIP faylı göndərir.",
+   "en": "A Forma 4 needs the at-fault plate, the injured plate and the accident date. The bot finds the form in the archive and sends a ZIP."
+  }
+ },
+ {
+  "id": "KB-02",
+  "category": "contract",
+  "title": {
+   "az": "Müqavilədə DQN dəyişikliyi",
+   "en": "Changing the plate on a contract"
+  },
+  "answer": {
+   "az": "Müqavilə kartında 'Əlavə razılaşma' → 'DQN dəyişikliyi' seçin, yeni texniki pasportu əlavə edin və təsdiqə göndərin. Köhnə DQN tarixçədə qalır.",
+   "en": "On the contract card choose 'Addendum' → 'Plate change', attach the new registration certificate and submit for approval. The old plate stays in the history."
+  }
+ },
+ {
+  "id": "KB-03",
+  "category": "contract",
+  "title": {
+   "az": "Ünvanda düzəliş",
+   "en": "Correcting an address"
+  },
+  "answer": {
+   "az": "Sığortalının kartında 'Məlumatı düzəlt' düyməsi ilə ünvanı dəyişin; müqavilə yenidən imzalanmır, dəyişiklik jurnalda qeyd olunur.",
+   "en": "Use 'Edit details' on the policyholder card to change the address; the contract is not re-signed and the change is logged."
+  }
+ },
+ {
+  "id": "KB-04",
+  "category": "contract",
+  "title": {
+   "az": "Müddətə görə ləğv",
+   "en": "Cancelling a contract at term"
+  },
+  "answer": {
+   "az": "Ləğv zamanı səbəb kimi 'Müddətin bitməsi' seçin. Başqa səbəb seçiləndə sistem geri ödəniş hesablayır və ləğvə icazə vermir.",
+   "en": "Choose 'End of term' as the cancellation reason. Any other reason triggers a refund calculation and blocks the cancellation."
+  }
+ },
+ {
+  "id": "KB-05",
+  "category": "make_model",
+  "title": {
+   "az": "Marka və model əlavə etmək",
+   "en": "Adding a make and model"
+  },
+  "answer": {
+   "az": "Kataloqda olmayan marka/model üçün VIN və texniki pasportun surətini göndərin. Kataloq hər iş günü 17:00-da yenilənir.",
+   "en": "For a make/model missing from the catalogue send the VIN and a copy of the registration certificate. The catalogue is updated every working day at 17:00."
+  }
+ },
+ {
+  "id": "KB-06",
+  "category": "poa",
+  "title": {
+   "az": "Etibarnamə tapılmadı xətası",
+   "en": "'Power of attorney not found' error"
+  },
+  "answer": {
+   "az": "Etibarnamə notariat reyestrinə 24 saat ərzində düşür. Nömrəni boşluqsuz daxil edin; 24 saatdan sonra da tapılmırsa, etibarnamənin surətini göndərin.",
+   "en": "A power of attorney reaches the notary register within 24 hours. Enter the number without spaces; if it is still not found after 24 hours, send a copy."
+  }
+ },
+ {
+  "id": "KB-07",
+  "category": "ste",
+  "title": {
+   "az": "STƏ əmsalının yoxlanması",
+   "en": "Checking the STƏ coefficient"
+  },
+  "answer": {
+   "az": "STƏ əmsalı sürücünün son illər üzrə hadisə tarixçəsindən hesablanır. Sürücü kartında 'Əmsal tarixçəsi' bölməsini açın; səhv hadisə varsa, hadisə nömrəsi ilə bilet açın.",
+   "en": "The STƏ coefficient comes from the driver's claims history. Open 'Coefficient history' on the driver card; if a claim is wrong, open a ticket with the claim number."
+  }
+ }
+]

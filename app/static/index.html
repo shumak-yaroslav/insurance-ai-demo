@@ -190,13 +190,20 @@ img.pair{width:100%;border-radius:8px;border:1px solid var(--line);cursor:zoom-i
 .bubble{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:13.5px}
 .bubble.me{background:var(--brand);color:#fff;margin-left:20%}
 .bubble.ai{background:var(--panel);border:1px solid var(--line)}
-.bubble .av{width:24px;height:24px;border-radius:50%;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.bubble .av,.chatbox .av{width:24px;height:24px;border-radius:50%;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .sugg{border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:8px;padding:8px 10px;margin-top:8px}
 .dtext{margin:6px 0;padding:6px 8px;background:#fafbfc;border-radius:6px}
 del{background:var(--bad-bg);color:var(--bad)} ins{background:var(--ok-bg);color:var(--ok);text-decoration:none;font-weight:600}
 .simact{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)}
 .simact .score{font-family:var(--mono);font-weight:700;color:#1a9bef}
 .simact.rep{opacity:.7}
+.chatbox{display:flex;flex-direction:column;gap:10px}
+.msgs{max-height:60vh;min-height:300px;overflow:auto;padding-right:4px}
+.msgs .bubble{margin-top:8px}
+.chatin{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+a.zip{display:inline-block;margin-top:8px;padding:6px 10px;border:1px solid #bfd3e6;border-radius:8px;background:var(--brand2);text-decoration:none}
+.bar.wide{grid-template-columns:110px minmax(80px,1fr) 36px 120px}
+.bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#c8373d}
 </style>
 </head>
 <body>
@@ -258,7 +265,7 @@ const UCS = [
          "At 100,000 photos a trained detector replaces the general model; the report stays the same"],
    reuse:"Same model layer with a fixed JSON schema as the document reader; Claude, a local model or offline mock."},
   {id:"05", n:"05", code:"ITSM", title:"Knowledge Base Chatbot & AI Agent", sub:"Built on 40,000 ITSM tickets",
-   method:"NLP · Generative AI + RAG · AI agent", kpi:"Self-service resolution rate", status:"next",
+   method:"NLP · Generative AI + RAG · AI agent", kpi:"Self-service resolution rate", status:"ready", href:"#/itsm",
    plan:["Ticket categories with a decision table: Forma 4, contract & vehicle, make/model, power of attorney → automatable; system & integration → IT",
          "Forma 4 dialogue: the bot asks for the at-fault and injured plates and the date, looks the form up and returns the ZIP",
          "Answers from the knowledge base with the source ticket, in Azerbaijani or English",
@@ -327,12 +334,15 @@ function renderSide() {
   h += `<h4>03 · 04 Incident photos</h4>`;
   h += nav("#/dup", "03 · Duplicate photos", "New claims vs the photo archive", "", view.startsWith("#/dup"));
   h += nav("#/damage", "04 · Damage grouping", "Batch report: side, parts, severity");
+  h += `<h4>05 ITSM</h4>`;
+  h += nav("#/itsm", "Chatbot & AI agent", "Forma 4, knowledge base, IT handoff", "", view.startsWith("#/itsm"));
   h += `<h4>06 MeetLog</h4>`;
   h += nav("#/meet", "Meeting → protocol", "Teams / Zoom transcript, owner approval", "", view.startsWith("#/meet"));
   h += `<h4>07 Legal acts</h4>`;
   h += nav("#/legal", "Draft act analysis", "Similar acts, conflicts, suggested wording", "", view.startsWith("#/legal"));
-  h += `<h4>Next use cases</h4>`;
-  for (const u of UCS.slice(1).filter(u => u.status !== "ready")) h += nav(`#/uc/${u.id}`, `${u.n} · ${u.title}`, u.code, pill("next", "p-mute"));
+  const next = UCS.slice(1).filter(u => u.status !== "ready");
+  if (next.length) h += `<h4>Next use cases</h4>`;
+  for (const u of next) h += nav(`#/uc/${u.id}`, `${u.n} · ${u.title}`, u.code, pill("next", "p-mute"));
   h += `<h4>Operations</h4>`;
   h += nav("#/queue", "Operator queue & KPIs", "Findings, verdicts, rule precision");
   h += nav("#/audit", "Audit trail", "Every run and every decision");
@@ -378,6 +388,12 @@ function viewHome() {
       <li>Click a clause to see its matches; 4.2 is a new provision with no precedent.</li>
       <li>Accept a suggestion with <b>Confirmed</b>, reject another with <b>False flag</b>: the revised draft shows only accepted changes, each with its source.</li>
       <li><b>Draft Internal Rule CM-03</b>: commission above the 10% cap; complaints answered in 30 calendar days against 15 working days.</li></ol></div>
+    <h2>How to show 05 in three minutes</h2>
+    <div class="card"><ol style="margin:0;padding-left:20px">
+      <li><b>05 · Chatbot</b>: the slide-19 dialogue — <i>Forma 4 lazımdır, zərərvuran DQN 77BZ861</i>; the bot asks for the injured plate and the date, then sends the ZIP.</li>
+      <li>Try the damaged file and the not-found case: the bot never sends a broken file, it opens a ticket. Ask in English: it answers from the knowledge base in English, with the source article.</li>
+      <li><b>Tickets &amp; KPIs</b> → replay the history: category mix against slide 19, Forma 4 found / not found / damaged, self-service potential.</li>
+      <li><b>AI agent</b>: a 12-message thread summarised with a timestamp per point; 11 “504” tickets from 5 insurers grouped into one incident with a suggested root cause.</li></ol></div>
     <h2>How to show 06 · MeetLog in three minutes</h2>
     <div class="card"><ol style="margin:0;padding-left:20px">
       <li><b>Document AI Pilot Steering</b> → <b>Draft protocol</b>: the protocol from slide 23 appears next to the transcript; hover <span class="mono">▸ 00:12:05</span> to see where a decision came from.</li>
@@ -922,6 +938,135 @@ async function pasteDraft() {
   catch (e) { toast(e.message); }
 }
 
+// ------------------------------------------------------------------ 05 · ITSM chatbot & agent
+const ITSM_SAMPLES = [
+  ["Forma 4 (slide 19)", "Salam. Forma 4 lazımdır, zərərvuran DQN 77BZ861."],
+  ["…then the missing fields", "75BG855, 12.09.2026"],
+  ["Forma 4, file damaged", "Forma 4: zərərvuran 79ZU506, zərərçəkən 42EH123, 09.08.2026"],
+  ["Forma 4, not in archive", "Please send Forma 4: at-fault 11AA111, injured 22BB222, 01.10.2026"],
+  ["Plate change (EN)", "How do I change the plate on a contract?"],
+  ["Etibarnamə", "Etibarnamə nömrəsini daxil edəndə 'etibarnamə tapılmadı' xətası çıxır"],
+  ["System error → IT", "DƏİS-də polis sorğusu göndərəndə 504 Gateway Timeout çıxır"],
+];
+const ROUTE_LABEL = r => r.startsWith("bot:forma4") ? "Bot · Forma 4 dialogue" : r.startsWith("bot:kb") ? "Bot · knowledge base" : r.startsWith("it:") ? "To " + r.slice(3) : "To " + r.split(":")[1];
+function itsmTabs(active) {
+  return `<div class="row" style="margin-top:14px;gap:8px">${[["#/itsm", "Chatbot"], ["#/itsm/kpi", "Tickets & KPIs"], ["#/itsm/agent", "AI agent"]].map(([h, l]) =>
+    `<button class="btn ${active === h ? "primary" : ""}" onclick="location.hash='${h}'">${l}</button>`).join("")}</div>`;
+}
+const itsmHead = () => `<div class="row"><span class="tag">ITSM</span>${pill("live demo", "p-ok")}</div>
+  <h1 style="margin-top:8px">05 · Knowledge base chatbot &amp; AI agent</h1>
+  <div class="sub">Built on the bureau's service-desk history (397 synthetic tickets with the category mix of the 40,000 analysed). The model classifies; a versioned table routes; answers come from the knowledge base or a template, never from the model's imagination.</div>`;
+
+async function viewItsm(tab) {
+  if (tab === "kpi") return viewItsmKpi();
+  if (tab === "agent") return viewItsmAgent();
+  const s = state.itsmChat;
+  const msgs = s ? s.messages.map(m => m.from === "user" ? `<div class="bubble me">${esc(m.text)}</div>` :
+    `<div class="bubble ai"><div>${esc(m.text)}</div>
+      ${m.file ? `<a class="zip" href="${esc(m.file.href)}">🗜 ${esc(m.file.name)} <span class="hint">· ${esc(m.file.case)}</span></a>` : ""}
+      ${m.source ? `<div class="hint" style="margin-top:6px">Source: <b>${esc(m.source.id)}</b> · ${esc(m.source.title)} · standard answer from ${m.source.resolved_tickets} resolved tickets</div>` : ""}
+      ${m.summary ? `<div class="hint" style="margin-top:6px">Summary for the queue: ${esc(m.summary)}</div>` : ""}
+      ${m.ask_feedback && s.status === "answered" ? `<div class="row" style="margin-top:8px"><button class="btn" onclick="itsmFeedback(true)">Solved</button><button class="btn" onclick="itsmFeedback(false)">Not solved → ticket</button></div>` : ""}</div>`).join("")
+    : `<div class="hint" style="padding:20px 0">Ask the assistant, or pick a sample on the right.</div>`;
+  const step = s && s.trace[s.trace.length - 1];
+  const cl = step && typeof step.classification === "object" ? step.classification : null;
+  const trace = step ? `<div class="card"><b>What the bot did</b><div class="kv" style="margin-top:8px">
+      <dt>Classification</dt><dd>${cl ? `<b>${esc(cl.category)}</b> · ${esc(cl.language)} · confidence ${cl.confidence} <span class="hint">(${esc(step.model)})</span>` : esc(step.classification)}</dd>
+      <dt>Route (table)</dt><dd>${esc(ROUTE_LABEL(step.route))} <span class="mono hint">${esc(step.route)}</span></dd>
+      ${step.slots ? `<dt>Fields (code)</dt><dd class="mono">at-fault ${esc(step.slots.at_fault || "—")} · injured ${esc(step.slots.injured || "—")} · date ${esc(fmtDate(step.slots.date))}</dd>` : ""}
+      ${step.lookup ? `<dt>Archive lookup</dt><dd>${pill(step.lookup.status.replace("_", " "), step.lookup.status === "found" ? "p-ok" : step.lookup.status === "broken" ? "p-bad" : "p-warn")} ${esc(step.lookup.case || "")}</dd>` : ""}
+      ${step.kb ? `<dt>KB search</dt><dd>${step.kb.map(k => `<span class="mono">${esc(k.id)}</span> ${k.score}`).join(" · ")}</dd>` : ""}
+      <dt>Conversation</dt><dd>${pill(s.status.replace("_", " "), s.status === "handed_off" ? "p-warn" : "p-ok")}</dd></div></div>` : "";
+  const samples = `<div class="card" style="margin-top:14px"><b>Try</b>${ITSM_SAMPLES.map(([l, t]) => `<button class="nav" onclick='itsmSend(${JSON.stringify(t).replace(/'/g, "&#39;")}, ${l.startsWith("…") ? "true" : "false"})'><div class="t"><span>${esc(l)}</span></div><div class="s">${esc(t)}</div></button>`).join("")}</div>`;
+  $("#main").innerHTML = itsmHead() + itsmTabs("#/itsm") + `<div class="legalgrid">
+    <div class="card chatbox"><div class="row" style="justify-content:space-between"><div class="row" style="gap:6px"><span class="av" style="background:#1a9bef">AI</span><b>ITSM Assistant</b></div>
+      <button class="btn" onclick="state.itsmChat=null;viewItsm()">New conversation</button></div>
+      <div class="msgs" id="msgs">${msgs}</div>
+      <form class="row" style="flex-wrap:nowrap" onsubmit="event.preventDefault();itsmSend($('#chatIn').value, true)">
+        <input id="chatIn" class="chatin" placeholder="Azərbaycanca və ya English…" autocomplete="off"><button class="btn primary" id="sendBtn">Send</button></form></div>
+    <div>${trace}${samples}</div></div>`;
+  const box = $("#msgs"); box.scrollTop = box.scrollHeight;
+}
+async function itsmSend(text, keep) {
+  if (!text || !text.trim()) return;
+  const b = $("#sendBtn"); if (b) { b.disabled = true; b.innerHTML = `<span class="spin"></span>`; }
+  const session = keep && state.itsmChat && state.itsmChat.status === "open" ? state.itsmChat.id : null;
+  try { state.itsmChat = await api("/api/itsm/chat", {method: "POST", body: JSON.stringify({session, text, actor: reviewer()})}); }
+  catch (e) { toast(e.message); }
+  viewItsm();
+}
+async function itsmFeedback(ok) {
+  try { state.itsmChat = await api(`/api/itsm/chat/${state.itsmChat.id}/feedback`, {method: "POST", body: JSON.stringify({resolved: ok})}); }
+  catch (e) { toast(e.message); }
+  viewItsm();
+}
+
+async function viewItsmKpi() {
+  const [r, st] = await Promise.all([api("/api/itsm/report"), api("/api/itsm/stats")]);
+  const j = r.job, f = r.forma4;
+  if (j.running) setTimeout(() => { if (location.hash === "#/itsm/kpi") viewItsmKpi(); }, 600);
+  const dist = `<div class="card"><b>Ticket categories</b> <span class="hint">· ${r.tickets} tickets, ${fmtDate(r.period[0])} – ${fmtDate(r.period[1])} · bar = this history, ▏ = slide 19</span>
+    <div class="bars">${r.distribution.map(d => `<div class="bar wide"><span>${esc(d.label)}</span><div style="position:relative"><i style="width:${d.share / 0.6 * 100}%;background:${d.automatable ? "#1f4e79" : "#9aa5b1"}"></i><u style="left:${d.slide_share / 0.6 * 100}%"></u></div><b>${Math.round(d.share * 100)}%</b><span class="hint">${esc(ROUTE_LABEL(d.route))}</span></div>`).join("")}</div>
+    <div class="legend"><span style="display:inline-block;width:10px;height:10px;background:#1f4e79;border-radius:2px"></span> automatable · <span style="display:inline-block;width:10px;height:10px;background:#9aa5b1;border-radius:2px"></span> to people (IT, operations)</div></div>`;
+  const f4 = `<div class="card"><b>Forma 4 from the archive</b><div class="hint">Forma 4 tickets that already contain both plates and the date</div>
+    <div class="tiles" style="grid-template-columns:repeat(3,1fr);margin-top:10px">
+      <div class="tile"><div class="n" style="color:var(--ok)">${f.found}</div><div class="l">Found · ZIP sent</div></div>
+      <div class="tile"><div class="n" style="color:var(--warn)">${f.not_found}</div><div class="l">Not found · to service desk</div></div>
+      <div class="tile"><div class="n bad">${f.broken}</div><div class="l">File damaged · to IT</div></div></div>
+    <div class="hint" style="margin-top:8px">${f.asked_for_missing} more Forma 4 tickets lacked a field: the bot asks for it instead of an engineer.</div></div>`;
+  let replay = `<div class="card row" style="justify-content:space-between"><div><b>Replay the history through the bot</b><div class="hint">${r.classified} of ${r.tickets} classified · model <span class="mono">${esc(r.model)}</span>${j.running ? ` · ${j.done}/${j.total}…` : ""}</div>
+      ${j.running ? `<div class="progress"><i style="width:${j.total ? j.done / j.total * 100 : 0}%"></i></div>` : ""}</div>
+      <button class="btn primary" id="replayBtn" onclick="itsmReplay()" ${j.running ? "disabled" : ""}>${j.running ? `<span class="spin"></span> Classifying…` : r.classified ? "Re-run" : `Classify ${r.tickets} tickets`}</button></div>`;
+  if (r.accuracy != null) {
+    const a = r.automatable;
+    replay += `<div class="grid3" style="margin-top:14px">
+      <div class="card tile"><div class="n">${Math.round(a.share * 100)}%</div><div class="l">Self-service potential: tickets the bot would close (correct category, automatable route)</div></div>
+      <div class="card tile"><div class="n">${a.desk_hours} h</div><div class="l">Service-desk time those ${a.tickets} tickets took</div></div>
+      <div class="card tile"><div class="n">${Math.round(r.accuracy * 100)}%</div><div class="l">Classification accuracy against the ticket labels</div></div></div>
+      ${r.model.startsWith("mock") ? `<div class="hint" style="margin-top:6px">Offline mock classifies with the keyword table in the policy file; with Claude the same replay measures the model.</div>` : ""}
+      <div class="card fit" style="margin-top:14px"><table><thead><tr><th>Category</th><th>Precision</th><th>Recall</th></tr></thead><tbody>${Object.entries(r.per_category).map(([c, v]) => `<tr><td>${esc(c)}</td><td>${v.precision == null ? "—" : Math.round(v.precision * 100) + "%"}</td><td>${v.recall == null ? "—" : Math.round(v.recall * 100) + "%"}</td></tr>`).join("")}</tbody></table>
+      ${r.wrong.length ? `<div class="hint" style="margin-top:8px">Misrouted: ${r.wrong.map(w => `${esc(w.id)} “${esc(w.subject)}” ${esc(w.label)} → ${esc(w.predicted)}`).join("; ")}</div>` : ""}</div>`;
+  }
+  const live = `<h2>Live conversations <span class="count">${st.conversations}</span></h2><div class="card fit">
+    <div class="hint">${Object.entries(st.by_status).map(([k, v]) => `${esc(k.replace("_", " "))}: <b>${v}</b>`).join(" · ") || "No conversations yet"}${st.self_service_rate != null ? ` · closed by the bot: <b>${Math.round(st.self_service_rate * 100)}%</b>` : ""}</div>
+    ${st.handoffs.length ? `<table style="margin-top:8px"><thead><tr><th>Ticket</th><th>Queue</th><th>Category</th><th>Summary for the engineer</th><th>Opened</th></tr></thead><tbody>${st.handoffs.map(h => `<tr><td class="mono">${esc(h.id)}</td><td>${esc(h.queue)}</td><td>${esc(h.category || "")}</td><td class="wrap">${esc(h.summary)}</td><td>${fmtTime(h.created)}</td></tr>`).join("")}</tbody></table>` : ""}</div>`;
+  $("#main").innerHTML = itsmHead() + itsmTabs("#/itsm/kpi") + `<div class="grid2" style="margin-top:14px">${dist}${f4}</div><h2>Self-service rate</h2>${replay}${live}`;
+}
+async function itsmReplay() {
+  try { await api(`/api/itsm/replay?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); viewItsmKpi(); } catch (e) { toast(e.message); }
+}
+
+async function viewItsmAgent() {
+  const rc = (await api("/api/itsm/agent/recurring")).clusters;
+  const tid = (rc.find(c => c.thread) || {}).thread;
+  $("#main").innerHTML = itsmHead() + itsmTabs("#/itsm/agent") + `<div class="empty"><span class="spin" style="border-color:var(--brand);border-right-color:transparent"></span></div>`;
+  const sm = tid ? await api(`/api/itsm/agent/summary/${tid}`) : null;
+  const caps = `<div class="grid3" style="margin-top:14px">
+    <div class="card"><b>Clarification</b><div class="hint">Summarises a long ticket thread for the next engineer</div></div>
+    <div class="card"><b>Cognition</b><div class="hint">Spots recurring incidents and suggests a root cause</div></div>
+    <div class="card"><b>Communication</b><div class="hint">Answers staff in chat, in Azerbaijani or English (Chatbot tab)</div></div></div>`;
+  let sum = "";
+  if (sm) {
+    const t = sm.ticket, s = sm.summary;
+    sum = `<h2>Thread summary · ${esc(t.id)} <span class="count">${sm.words.thread} words → ${sm.words.summary}</span></h2><div class="meetgrid">
+      <div class="card transcript">${t.thread.map(m => `<div class="seg" id="th-${m.at.replace(":", "")}"><span class="mono hint" style="flex:none">${esc(m.at)}</span><div><b>${esc(m.who)}</b><div>${esc(m.text)}</div></div></div>`).join("")}</div>
+      <div class="card"><div class="hint">${esc(t.insurer)} · ${esc(t.requester)} · ${fmtTime(t.created)} · model ${esc(sm.model)}</div>
+        <div class="psec" style="margin-top:10px"><b>Problem</b><div>${esc(s.problem)}</div></div>
+        <div class="psec" style="margin-top:10px"><b>What happened</b>${s.points.map(p => `<div class="pitem">— ${esc(p.text)} <a class="ts mono" href="javascript:void 0" onmouseenter="thl('${esc(p.source_at)}')">▸ ${esc(p.source_at)}</a>${p.grounded ? "" : ` <span class="flag fail">✗ no message at this time</span>`}</div>`).join("")}</div>
+        <div class="psec" style="margin-top:10px"><b>Status</b><div>${esc(s.status)}</div></div>
+        <div class="psec" style="margin-top:10px"><b>Next step</b><div>${esc(s.next_step)}</div></div></div></div>`;
+  }
+  const clusters = `<h2>Recurring incidents <span class="count">system &amp; integration tickets, similar wording within 72 h</span></h2>` + (rc.map(c => `<div class="card finding sev-medium" style="margin-bottom:12px">
+    <div class="hd">${pill(c.tickets + " tickets", "p-warn")}<span class="title">${esc(c.subject)}</span><span class="hint">${c.days.map(fmtDate).join(", ")} · ${esc(c.hours)} · ${c.insurers.length} insurers · ${Math.round(c.minutes_spent / 60)} h of desk time</span></div>
+    <div class="detail"><b>Suggested root cause</b> ${pill(c.root_cause.kind, "p-info")}<div>${esc(c.root_cause.text)}</div>${c.root_cause.source ? `<div class="hint">From the thread of ${esc(c.root_cause.source)}</div>` : ""}</div>
+    <div class="hint mono">${c.ids.map(esc).join(" · ")}</div></div>`).join("") || `<div class="hint">None found.</div>`);
+  $("#main").innerHTML = itsmHead() + itsmTabs("#/itsm/agent") + caps + sum + clusters;
+}
+function thl(at) {
+  document.querySelectorAll(".seg.on").forEach(e => e.classList.remove("on"));
+  const el = document.getElementById("th-" + at.replace(":", "")); if (el) el.classList.add("on");
+}
+
 // ------------------------------------------------------------------ router
 async function route() {
   renderSide();
@@ -932,6 +1077,7 @@ async function route() {
     else if (h.startsWith("#/uc/")) h === "#/uc/06" ? await viewMeet() : viewUC(h.slice(5));
     else if (h.startsWith("#/dup")) await viewDup(h.length > 6 ? decodeURIComponent(h.slice(6)) : null);
     else if (h === "#/damage") await viewDamage();
+    else if (h.startsWith("#/itsm")) await viewItsm(h.split("/")[2]);
     else if (h.startsWith("#/legal")) await viewLegal(h.length > 8 ? decodeURIComponent(h.slice(8)) : null);
     else if (h.startsWith("#/meet")) await viewMeet(h.length > 7 ? decodeURIComponent(h.slice(7)) : null);
     else if (h === "#/queue") await viewQueue();

@@ -1,0 +1,23 @@
+{
+  "policy": "itsm-routing",
+  "version": "itsm-routing-v1.0",
+  "effective_from": "2026-12-01",
+  "parameters": {"kb_min_score": 0.12},
+  "categories": {
+    "forma4":        {"label": "Forma 4", "slide_share": 0.57, "route": "bot:forma4", "automatable": true,
+                      "keywords": ["forma 4", "forma4", "form 4", "forma-4"]},
+    "contract":      {"label": "Contract & vehicle", "slide_share": 0.14, "route": "bot:kb", "automatable": true,
+                      "keywords": ["müqavilə", "dqn dəyişikliyi", "ünvan", "ləğv", "contract", "address", "cancel", "plate change"]},
+    "make_model":    {"label": "Make / model", "slide_share": 0.08, "route": "bot:kb", "automatable": true,
+                      "keywords": ["marka", "model", "kataloq", "make", "catalogue"]},
+    "poa":           {"label": "Etibarnamə", "slide_share": 0.07, "route": "bot:kb", "automatable": true,
+                      "keywords": ["etibarnamə", "power of attorney"]},
+    "system":        {"label": "System & integration", "slide_share": 0.07, "route": "it:IT L2", "automatable": false,
+                      "keywords": ["504", "500", "gateway", "timeout", "dəis", "inteqrasiya", "integration", "server error"],
+                      "keywords_weak": ["xəta", "error", "açılmır", "işləmir", "yavaş", "yüklənmir", "not working", "slow", "down"]},
+    "users_letters": {"label": "Users & letters", "slide_share": 0.04, "route": "human:Operations desk", "automatable": false,
+                      "keywords": ["istifadəçi", "məktub", "məhkəmə", "new user", "letter", "court"]},
+    "ste":           {"label": "STƏ coefficient", "slide_share": 0.02, "route": "bot:kb", "automatable": true,
+                      "keywords": ["stə", "əmsal", "coefficient"]}
+  }
+}

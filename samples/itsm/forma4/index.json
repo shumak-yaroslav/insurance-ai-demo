@@ -1,0 +1,632 @@
+[
+ {
+  "case": "CCL-Z-20180/2026",
+  "at_fault": "75YD328",
+  "injured": "86XU530",
+  "date": "2026-06-16",
+  "insurer": "Nova Sığorta",
+  "registered": "2026-06-21",
+  "file": "forma4_20180.pdf"
+ },
+ {
+  "case": "CCL-Z-20181/2026",
+  "at_fault": "88CD394",
+  "injured": "22RA934",
+  "date": "2026-07-27",
+  "insurer": "Nova Sığorta",
+  "registered": "2026-07-30",
+  "file": "forma4_20181.pdf"
+ },
+ {
+  "case": "CCL-Z-20182/2026",
+  "at_fault": "54MN863",
+  "injured": "75YC840",
+  "date": "2026-06-27",
+  "insurer": "Ultra Sığorta",
+  "registered": "2026-06-28",
+  "file": "forma4_20182.pdf"
+ },
+ {
+  "case": "CCL-Z-20183/2026",
+  "at_fault": "46RE997",
+  "injured": "92VK125",
+  "date": "2026-08-11",
+  "insurer": "Ultra Sığorta",
+  "registered": "2026-08-14",
+  "file": "forma4_20183.pdf"
+ },
+ {
+  "case": "CCL-Z-20184/2026",
+  "at_fault": "61VU610",
+  "injured": "24PT921",
+  "date": "2026-07-30",
+  "insurer": "Nova Sığorta",
+  "registered": "2026-08-03",
+  "file": "forma4_20184.pdf"
+ },
+ {
+  "case": "CCL-Z-20185/2026",
+  "at_fault": "63VS625",
+  "injured": "76AV329",
+  "date": "2026-09-26",
+  "insurer": "Mega Sığorta",
+  "registered": "2026-09-27",
+  "file": "forma4_20185.pdf"
+ },
+ {
+  "case": "CCL-Z-20186/2026",
+  "at_fault": "95DX539",
+  "injured": "70ES334",
+  "date": "2026-08-30",
+  "insurer": "Qala Sığorta",
+  "registered": "2026-09-03",
+  "file": "forma4_20186.pdf"
+ },
+ {
+  "case": "CCL-Z-20187/2026",
+  "at_fault": "79JU511",
+  "injured": "95KU918",
+  "date": "2026-08-26",
+  "insurer": "Nova Sığorta",
+  "registered": "2026-08-30",
+  "file": "forma4_20187.pdf"
+ },
+ {
+  "case": "CCL-Z-20188/2026",
+  "at_fault": "44AB253",
+  "injured": "93XR922",
+  "date": "2026-07-26",
+  "insurer": "Nova Sığorta",
+  "registered": "2026-07-29",
+  "file": "forma4_20188.pdf"
+ },
+ {
+  "case": "CCL-Z-20189/2026",
+  "at_fault": "98SR623",
+  "injured": "73PU779",
+  "date": "2026-09-26",
+  "insurer": "Atlas Sığorta",
+  "registered": "2026-09-29",
+  "file": "forma4_20189.pdf"
+ },
+ {
+  "case": "CCL-Z-20190/2026",
+  "at_fault": "22RT365",
+  "injured": "67FP962",
+  "date": "2026-07-11",
+  "insurer": "Nova Sığorta",
+  "registered": "2026-07-12",
+  "file": "forma4_20190.pdf"
+ },
+ {
+  "case": "CCL-Z-20191/2026",
+  "at_fault": "73MD299",
+  "injured": "62ER114",
+  "date": "2026-08-23",
+  "insurer": "Qala Sığorta",
+  "registered": "2026-08-24",
+  "file": "forma4_20191.pdf"
+ },
+ {
+  "case": "CCL-Z-20192/2026",
+  "at_fault": "20XG353",
+  "injured": "25XB869",
+  "date": "2026-07-28",
+  "insurer": "Xəzər Sığorta",
+  "registered": "2026-07-31",
+  "file": "forma4_20192.pdf"
+ },
+ {
+  "case": "CCL-Z-20193/2026",
+  "at_fault": "95VV887",
+  "injured": "72EU328",
+  "date": "2026-06-20",
+  "insurer": "Nova Sığorta",
+  "registered": "2026-06-25",
+  "file": "forma4_20193.pdf"
+ },
+ {
+  "case": "CCL-Z-20194/2026",
+  "at_fault": "98TK186",
+  "injured": "63ZF238",
+  "date": "2026-06-17",
+  "insurer": "Xəzər Sığorta",
+  "registered": "2026-06-22",
+  "file": "forma4_20194.pdf"
+ },
+ {
+  "case": "CCL-Z-20195/2026",
+  "at_fault": "29TG485",
+  "injured": "11DN175",
+  "date": "2026-07-23",
+  "insurer": "Atlas Sığorta",
+  "registered": "2026-07-26",
+  "file": "forma4_20195.pdf"
+ },
+ {
+  "case": "CCL-Z-20196/2026",
+  "at_fault": "13AT587",
+  "injured": "51ZK560",
+  "date": "2026-08-22",
+  "insurer": "Ultra Sığorta",
+  "registered": "2026-08-23",
+  "file": "forma4_20196.pdf"
+ },
+ {
+  "case": "CCL-Z-20197/2026",
+  "at_fault": "89FE705",
+  "injured": "76GP738",
+  "date": "2026-08-03",
+  "insurer": "Ultra Sığorta",
+  "registered": "2026-08-07",
+  "file": "forma4_20197.pdf"
+ },
+ {
+  "case": "CCL-Z-20198/2026",
+  "at_fault": "18UN134",
+  "injured": "35YF146",
+  "date": "2026-08-16",
+  "insurer": "Atlas Sığorta",
+  "registered": "2026-08-20",
+  "file": "forma4_20198.pdf"
+ },
+ {
+  "case": "CCL-Z-20199/2026",
+  "at_fault": "71ZA232",
+  "injured": "92TG904",
+  "date": "2026-09-20",
+  "insurer": "Mega Sığorta",
+  "registered": "2026-09-22",
+  "file": "forma4_20199.pdf"
+ },
+ {
+  "case": "CCL-Z-20200/2026",
+  "at_fault": "44PU524",
+  "injured": "20NK291",
+  "date": "2026-08-24",
+  "insurer": "Ultra Sığorta",
+  "registered": "2026-08-26",
+  "file": "forma4_20200.pdf"
+ },
+ {
+  "case": "CCL-Z-20201/2026",
+  "at_fault": "63KR281",
+  "injured": "51TS555",
+  "date": "2026-07-04",
+  "insurer": "Qala Sığorta",
+  "registered": "2026-07-09",
+  "file": "forma4_20201.pdf"
+ },
+ {
+  "case": "CCL-Z-20202/2026",
+  "at_fault": "45DG336",
+  "injured": "10CR761",
+  "date": "2026-09-10",
+  "insurer": "Ultra Sığorta",
+  "registered": "2026-09-14",
+  "file": "forma4_20202.pdf"
+ },
+ {
+  "case": "CCL-Z-20203/2026",
+  "at_fault": "13MF460",
+  "injured": "81ZV910",
+  "date": "2026-08-09",
+  "insurer": "Pasha-Demo Sığorta",
+  "registered": "2026-08-10",
+  "file": "forma4_20203.pdf"
+ },
+ {
+  "case": "CCL-Z-20204/2026",
+  "at_fault": "82GV401",
+  "injured": "82JZ669",
+  "date": "2026-08-19",
+  "insurer": "Mega Sığorta",
+  "registered": "2026-08-20",
+  "file": "forma4_20204.pdf"
+ },
+ {
+  "case": "CCL-Z-20205/2026",
+  "at_fault": "65FD800",
+  "injured": "17MF761",
+  "date": "2026-09-09",
+  "insurer": "Qala Sığorta",
+  "registered": "2026-09-14",
+  "file": "forma4_20205.pdf"
+ },
+ {
+  "case": "CCL-Z-20206/2026",
+  "at_fault": "18KL265",
+  "injured": "43JC114",
+  "date": "2026-07-11",
+  "insurer": "Günəş Sığorta",
+  "registered": "2026-07-14",
+  "file": "forma4_20206.pdf"
+ },
+ {
+  "case": "CCL-Z-20207/2026",
+  "at_fault": "22HA417",
+  "injured": "25DZ674",
+  "date": "2026-07-24",
+  "insurer": "Ultra Sığorta",
+  "registered": "2026-07-27",
+  "file": "forma4_20207.pdf"
+ },
+ {
+  "case": "CCL-Z-20208/2026",
+  "at_fault": "90YX138",
+  "injured": "61LX320",
+  "date": "2026-09-08",
+  "insurer": "Nova Sığorta",
+  "registered": "2026-09-12",
+  "file": "forma4_20208.pdf"
+ },
+ {
+  "case": "CCL-Z-20209/2026",
+  "at_fault": "57TZ357",
+  "injured": "59KM159",
+  "date": "2026-08-26",
+  "insurer": "Günəş Sığorta",
+  "registered": "2026-08-27",
+  "file": "forma4_20209.pdf"
+ },
+ {
+  "case": "CCL-Z-20210/2026",
+  "at_fault": "25KP426",
+  "injured": "84AU450",
+  "date": "2026-07-07",
+  "insurer": "Pasha-Demo Sığorta",
+  "registered": "2026-07-12",
+  "file": "forma4_20210.pdf"
+ },
+ {
+  "case": "CCL-Z-20211/2026",
+  "at_fault": "89DD138",
+  "injured": "26TM711",
+  "date": "2026-06-08",
+  "insurer": "Xəzər Sığorta",
+  "registered": "2026-06-09",
+  "file": "forma4_20211.pdf"
+ },
+ {
+  "case": "CCL-Z-20212/2026",
+  "at_fault": "55PN486",
+  "injured": "40PZ324",
+  "date": "2026-07-25",
+  "insurer": "Mega Sığorta",
+  "registered": "2026-07-27",
+  "file": "forma4_20212.pdf"
+ },
+ {
+  "case": "CCL-Z-20213/2026",
+  "at_fault": "79ZU506",
+  "injured": "42EH123",
+  "date": "2026-08-09",
+  "insurer": "Atlas Sığorta",
+  "registered": "2026-08-12",
+  "file": "forma4_20213.pdf"
+ },
+ {
+  "case": "CCL-Z-20214/2026",
+  "at_fault": "43LE741",
+  "injured": "85CF666",
+  "date": "2026-08-09",
+  "insurer": "Atlas Sığorta",
+  "registered": "2026-08-14",
+  "file": "forma4_20214.pdf"
+ },
+ {
+  "case": "CCL-Z-20215/2026",
+  "at_fault": "91TL157",
+  "injured": "94AY348",
+  "date": "2026-09-13",
+  "insurer": "Nova Sığorta",
+  "registered": "2026-09-14",
+  "file": "forma4_20215.pdf"
+ },
+ {
+  "case": "CCL-Z-20216/2026",
+  "at_fault": "29NM909",
+  "injured": "39UJ451",
+  "date": "2026-06-29",
+  "insurer": "Pasha-Demo Sığorta",
+  "registered": "2026-07-02",
+  "file": "forma4_20216.pdf"
+ },
+ {
+  "case": "CCL-Z-20217/2026",
+  "at_fault": "68US907",
+  "injured": "96VK292",
+  "date": "2026-07-16",
+  "insurer": "Mega Sığorta",
+  "registered": "2026-07-20",
+  "file": "forma4_20217.pdf"
+ },
+ {
+  "case": "CCL-Z-20218/2026",
+  "at_fault": "10MT819",
+  "injured": "62BY276",
+  "date": "2026-06-20",
+  "insurer": "Qala Sığorta",
+  "registered": "2026-06-23",
+  "file": "forma4_20218.pdf"
+ },
+ {
+  "case": "CCL-Z-20219/2026",
+  "at_fault": "43ED118",
+  "injured": "78GV414",
+  "date": "2026-07-18",
+  "insurer": "Atlas Sığorta",
+  "registered": "2026-07-22",
+  "file": "forma4_20219.pdf"
+ },
+ {
+  "case": "CCL-Z-20220/2026",
+  "at_fault": "92ZF620",
+  "injured": "23CE850",
+  "date": "2026-07-19",
+  "insurer": "Günəş Sığorta",
+  "registered": "2026-07-22",
+  "file": "forma4_20220.pdf"
+ },
+ {
+  "case": "CCL-Z-20221/2026",
+  "at_fault": "15VZ906",
+  "injured": "34FK402",
+  "date": "2026-08-10",
+  "insurer": "Xəzər Sığorta",
+  "registered": "2026-08-13",
+  "file": "forma4_20221.pdf"
+ },
+ {
+  "case": "CCL-Z-20222/2026",
+  "at_fault": "77BZ861",
+  "injured": "75BG855",
+  "date": "2026-09-12",
+  "insurer": "Mega Sığorta",
+  "registered": "2026-06-23",
+  "file": "forma4_20222.pdf"
+ },
+ {
+  "case": "CCL-Z-20223/2026",
+  "at_fault": "79EF129",
+  "injured": "24TZ821",
+  "date": "2026-06-04",
+  "insurer": "Atlas Sığorta",
+  "registered": "2026-06-07",
+  "file": "forma4_20223.pdf"
+ },
+ {
+  "case": "CCL-Z-20224/2026",
+  "at_fault": "37UE713",
+  "injured": "88HE208",
+  "date": "2026-06-09",
+  "insurer": "Ultra Sığorta",
+  "registered": "2026-06-13",
+  "file": "forma4_20224.pdf"
+ },
+ {
+  "case": "CCL-Z-20225/2026",
+  "at_fault": "43XK763",
+  "injured": "25MS610",
+  "date": "2026-06-14",
+  "insurer": "Qala Sığorta",
+  "registered": "2026-06-19",
+  "file": "forma4_20225.pdf"
+ },
+ {
+  "case": "CCL-Z-20226/2026",
+  "at_fault": "55ZR699",
+  "injured": "54CC897",
+  "date": "2026-08-06",
+  "insurer": "Qala Sığorta",
+  "registered": "2026-08-10",
+  "file": "forma4_20226.pdf"
+ },
+ {
+  "case": "CCL-Z-20227/2026",
+  "at_fault": "94HF432",
+  "injured": "65TU439",
+  "date": "2026-09-08",
+  "insurer": "Ultra Sığorta",
+  "registered": "2026-09-12",
+  "file": "forma4_20227.pdf"
+ },
+ {
+  "case": "CCL-Z-20228/2026",
+  "at_fault": "35RH986",
+  "injured": "98MM519",
+  "date": "2026-07-22",
+  "insurer": "Günəş Sığorta",
+  "registered": "2026-07-24",
+  "file": "forma4_20228.pdf"
+ },
+ {
+  "case": "CCL-Z-20229/2026",
+  "at_fault": "82ZE541",
+  "injured": "44LD427",
+  "date": "2026-06-20",
+  "insurer": "Xəzər Sığorta",
+  "registered": "2026-06-24",
+  "file": "forma4_20229.pdf"
+ },
+ {
+  "case": "CCL-Z-20230/2026",
+  "at_fault": "90JH439",
+  "injured": "28UD374",
+  "date": "2026-07-04",
+  "insurer": "Xəzər Sığorta",
+  "registered": "2026-07-09",
+  "file": "forma4_20230.pdf"
+ },
+ {
+  "case": "CCL-Z-20231/2026",
+  "at_fault": "61AU833",
+  "injured": "52ZP444",
+  "date": "2026-07-29",
+  "insurer": "Qala Sığorta",
+  "registered": "2026-08-02",
+  "file": "forma4_20231.pdf"
+ },
+ {
+  "case": "CCL-Z-20232/2026",
+  "at_fault": "91ZU629",
+  "injured": "36PM763",
+  "date": "2026-09-25",
+  "insurer": "Ultra Sığorta",
+  "registered": "2026-09-26",
+  "file": "forma4_20232.pdf"
+ },
+ {
+  "case": "CCL-Z-20233/2026",
+  "at_fault": "32AJ672",
+  "injured": "99JE442",
+  "date": "2026-09-27",
+  "insurer": "Günəş Sığorta",
+  "registered": "2026-10-01",
+  "file": "forma4_20233.pdf"
+ },
+ {
+  "case": "CCL-Z-20234/2026",
+  "at_fault": "11BH751",
+  "injured": "25ZJ434",
+  "date": "2026-09-17",
+  "insurer": "Atlas Sığorta",
+  "registered": "2026-09-19",
+  "file": "forma4_20234.pdf"
+ },
+ {
+  "case": "CCL-Z-20235/2026",
+  "at_fault": "45XY478",
+  "injured": "20UG651",
+  "date": "2026-09-10",
+  "insurer": "Atlas Sığorta",
+  "registered": "2026-09-11",
+  "file": "forma4_20235.pdf"
+ },
+ {
+  "case": "CCL-Z-20236/2026",
+  "at_fault": "69GX789",
+  "injured": "31KC681",
+  "date": "2026-06-20",
+  "insurer": "Günəş Sığorta",
+  "registered": "2026-06-25",
+  "file": "forma4_20236.pdf"
+ },
+ {
+  "case": "CCL-Z-20237/2026",
+  "at_fault": "27DA377",
+  "injured": "63BF663",
+  "date": "2026-08-27",
+  "insurer": "Pasha-Demo Sığorta",
+  "registered": "2026-08-31",
+  "file": "forma4_20237.pdf"
+ },
+ {
+  "case": "CCL-Z-20238/2026",
+  "at_fault": "53ML721",
+  "injured": "71JS434",
+  "date": "2026-08-24",
+  "insurer": "Xəzər Sığorta",
+  "registered": "2026-08-25",
+  "file": "forma4_20238.pdf"
+ },
+ {
+  "case": "CCL-Z-20239/2026",
+  "at_fault": "12SM359",
+  "injured": "69GM380",
+  "date": "2026-08-22",
+  "insurer": "Günəş Sığorta",
+  "registered": "2026-08-25",
+  "file": "forma4_20239.pdf"
+ },
+ {
+  "case": "CCL-Z-20240/2026",
+  "at_fault": "62CY777",
+  "injured": "75ZU884",
+  "date": "2026-06-28",
+  "insurer": "Xəzər Sığorta",
+  "registered": "2026-07-02",
+  "file": "forma4_20240.pdf"
+ },
+ {
+  "case": "CCL-Z-20241/2026",
+  "at_fault": "75TX432",
+  "injured": "72LZ447",
+  "date": "2026-08-18",
+  "insurer": "Ultra Sığorta",
+  "registered": "2026-08-20",
+  "file": "forma4_20241.pdf"
+ },
+ {
+  "case": "CCL-Z-20242/2026",
+  "at_fault": "32JT633",
+  "injured": "59YD723",
+  "date": "2026-06-10",
+  "insurer": "Pasha-Demo Sığorta",
+  "registered": "2026-06-11",
+  "file": "forma4_20242.pdf"
+ },
+ {
+  "case": "CCL-Z-20243/2026",
+  "at_fault": "64TT229",
+  "injured": "75GJ894",
+  "date": "2026-07-30",
+  "insurer": "Nova Sığorta",
+  "registered": "2026-08-01",
+  "file": "forma4_20243.pdf"
+ },
+ {
+  "case": "CCL-Z-20244/2026",
+  "at_fault": "51MY501",
+  "injured": "78XU293",
+  "date": "2026-08-11",
+  "insurer": "Mega Sığorta",
+  "registered": "2026-08-16",
+  "file": "forma4_20244.pdf"
+ },
+ {
+  "case": "CCL-Z-20245/2026",
+  "at_fault": "28EZ686",
+  "injured": "17ZB387",
+  "date": "2026-08-10",
+  "insurer": "Xəzər Sığorta",
+  "registered": "2026-08-12",
+  "file": "forma4_20245.pdf"
+ },
+ {
+  "case": "CCL-Z-20246/2026",
+  "at_fault": "98ME568",
+  "injured": "31FB869",
+  "date": "2026-06-18",
+  "insurer": "Mega Sığorta",
+  "registered": "2026-06-20",
+  "file": "forma4_20246.pdf"
+ },
+ {
+  "case": "CCL-Z-20247/2026",
+  "at_fault": "72UA407",
+  "injured": "38TM655",
+  "date": "2026-07-23",
+  "insurer": "Qala Sığorta",
+  "registered": "2026-07-27",
+  "file": "forma4_20247.pdf"
+ },
+ {
+  "case": "CCL-Z-20248/2026",
+  "at_fault": "51ET141",
+  "injured": "70AB196",
+  "date": "2026-08-27",
+  "insurer": "Ultra Sığorta",
+  "registered": "2026-09-01",
+  "file": "forma4_20248.pdf"
+ },
+ {
+  "case": "CCL-Z-20249/2026",
+  "at_fault": "13FT295",
+  "injured": "21PZ543",
+  "date": "2026-09-17",
+  "insurer": "Pasha-Demo Sığorta",
+  "registered": "2026-09-19",
+  "file": "forma4_20249.pdf"
+ }
+]
