@@ -1,0 +1,18 @@
+{
+  "policy": "incident-photos",
+  "version": "incident-photos-v1.0",
+  "effective_from": "2026-12-01",
+  "parameters": {
+    "min_inliers": 200,
+    "verify_width_px": 800,
+    "orb_features": 2000,
+    "crop_area_ratio": 0.85
+  },
+  "owners": {
+    "Claims expert": {"due_hours": {"high": 8, "medium": 24, "low": 72, "info": 168}}
+  },
+  "rules": {
+    "P-DUP-01": {"title": "Photo already used in an earlier claim for another vehicle", "severity": "high", "owner": "Claims expert"},
+    "P-DUP-02": {"title": "Same vehicle shows the same damage as an earlier claim", "severity": "medium", "owner": "Claims expert"}
+  }
+}

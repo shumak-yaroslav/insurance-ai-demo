@@ -1,0 +1,296 @@
+[
+  {
+    "claim_id": "CLM-2024-1037",
+    "date": "2024-03-04",
+    "plate": "23-HH-761",
+    "vehicle": "Nissan Sunny",
+    "colour": "black",
+    "photos": [
+      "CLM-2024-1037_1.jpg",
+      "CLM-2024-1037_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1074",
+    "date": "2024-04-01",
+    "plate": "60-BA-437",
+    "vehicle": "Chevrolet Cobalt",
+    "colour": "black",
+    "photos": [
+      "CLM-2024-1074_1.jpg",
+      "CLM-2024-1074_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1111",
+    "date": "2024-04-30",
+    "plate": "32-ZD-735",
+    "vehicle": "Chevrolet Cobalt",
+    "colour": "green",
+    "photos": [
+      "CLM-2024-1111_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1148",
+    "date": "2024-05-28",
+    "plate": "61-BN-304",
+    "vehicle": "Mercedes-Benz E240",
+    "colour": "blue",
+    "photos": [
+      "CLM-2024-1148_1.jpg",
+      "CLM-2024-1148_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1185",
+    "date": "2024-06-15",
+    "plate": "75-LX-601",
+    "vehicle": "Volkswagen Polo",
+    "colour": "silver",
+    "photos": [
+      "CLM-2024-1185_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1222",
+    "date": "2024-07-16",
+    "plate": "39-RN-413",
+    "vehicle": "Toyota Corolla",
+    "colour": "black",
+    "photos": [
+      "CLM-2024-1222_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1259",
+    "date": "2024-08-17",
+    "plate": "11-DE-920",
+    "vehicle": "Lada Granta",
+    "colour": "beige",
+    "photos": [
+      "CLM-2024-1259_1.jpg",
+      "CLM-2024-1259_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1296",
+    "date": "2024-09-09",
+    "plate": "59-XS-108",
+    "vehicle": "Chevrolet Cobalt",
+    "colour": "white",
+    "photos": [
+      "CLM-2024-1296_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1333",
+    "date": "2024-10-01",
+    "plate": "34-TZ-103",
+    "vehicle": "Hyundai Elantra",
+    "colour": "black",
+    "photos": [
+      "CLM-2024-1333_1.jpg",
+      "CLM-2024-1333_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1370",
+    "date": "2024-10-30",
+    "plate": "43-KJ-909",
+    "vehicle": "Mercedes-Benz E240",
+    "colour": "green",
+    "photos": [
+      "CLM-2024-1370_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1407",
+    "date": "2024-11-29",
+    "plate": "27-DM-694",
+    "vehicle": "Lada Granta",
+    "colour": "white",
+    "photos": [
+      "CLM-2024-1407_1.jpg",
+      "CLM-2024-1407_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1444",
+    "date": "2024-12-22",
+    "plate": "25-DX-361",
+    "vehicle": "Mercedes-Benz E240",
+    "colour": "grey",
+    "photos": [
+      "CLM-2024-1444_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1481",
+    "date": "2025-01-17",
+    "plate": "43-NJ-330",
+    "vehicle": "Mercedes-Benz E240",
+    "colour": "grey",
+    "photos": [
+      "CLM-2024-1481_1.jpg",
+      "CLM-2024-1481_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2024-1518",
+    "date": "2025-02-19",
+    "plate": "69-ND-923",
+    "vehicle": "Volkswagen Polo",
+    "colour": "blue",
+    "photos": [
+      "CLM-2024-1518_1.jpg",
+      "CLM-2024-1518_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2025-1555",
+    "date": "2025-03-14",
+    "plate": "27-MX-233",
+    "vehicle": "Volkswagen Polo",
+    "colour": "black",
+    "photos": [
+      "CLM-2025-1555_1.jpg",
+      "CLM-2025-1555_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2025-1592",
+    "date": "2025-04-14",
+    "plate": "85-ZB-805",
+    "vehicle": "Toyota Corolla",
+    "colour": "black",
+    "photos": [
+      "CLM-2025-1592_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2025-1629",
+    "date": "2025-05-10",
+    "plate": "82-VV-318",
+    "vehicle": "Chevrolet Cobalt",
+    "colour": "silver",
+    "photos": [
+      "CLM-2025-1629_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2025-1666",
+    "date": "2025-06-01",
+    "plate": "82-NK-286",
+    "vehicle": "Lada Granta",
+    "colour": "red",
+    "photos": [
+      "CLM-2025-1666_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2025-1703",
+    "date": "2025-07-01",
+    "plate": "82-VR-645",
+    "vehicle": "Nissan Sunny",
+    "colour": "silver",
+    "photos": [
+      "CLM-2025-1703_1.jpg",
+      "CLM-2025-1703_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2025-1740",
+    "date": "2025-08-01",
+    "plate": "88-MT-292",
+    "vehicle": "Lada Granta",
+    "colour": "grey",
+    "photos": [
+      "CLM-2025-1740_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2025-1777",
+    "date": "2025-08-25",
+    "plate": "54-NL-340",
+    "vehicle": "Volkswagen Polo",
+    "colour": "blue",
+    "photos": [
+      "CLM-2025-1777_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2025-1814",
+    "date": "2025-09-20",
+    "plate": "14-XN-104",
+    "vehicle": "Chevrolet Cobalt",
+    "colour": "red",
+    "photos": [
+      "CLM-2025-1814_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2025-1851",
+    "date": "2025-10-14",
+    "plate": "83-SX-288",
+    "vehicle": "Lada Granta",
+    "colour": "beige",
+    "photos": [
+      "CLM-2025-1851_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2025-1888",
+    "date": "2025-11-14",
+    "plate": "72-LL-766",
+    "vehicle": "Toyota Corolla",
+    "colour": "silver",
+    "photos": [
+      "CLM-2025-1888_1.jpg",
+      "CLM-2025-1888_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2026-1925",
+    "date": "2025-12-07",
+    "plate": "30-TA-872",
+    "vehicle": "Hyundai Elantra",
+    "colour": "red",
+    "photos": [
+      "CLM-2026-1925_1.jpg",
+      "CLM-2026-1925_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2026-1962",
+    "date": "2026-01-08",
+    "plate": "55-SK-855",
+    "vehicle": "Toyota Corolla",
+    "colour": "green",
+    "photos": [
+      "CLM-2026-1962_1.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2026-1999",
+    "date": "2026-02-08",
+    "plate": "76-TT-338",
+    "vehicle": "Chevrolet Cobalt",
+    "colour": "black",
+    "photos": [
+      "CLM-2026-1999_1.jpg",
+      "CLM-2026-1999_2.jpg"
+    ]
+  },
+  {
+    "claim_id": "CLM-2026-2036",
+    "date": "2026-02-26",
+    "plate": "16-PD-306",
+    "vehicle": "Volkswagen Polo",
+    "colour": "black",
+    "photos": [
+      "CLM-2026-2036_1.jpg",
+      "CLM-2026-2036_2.jpg"
+    ]
+  }
+]

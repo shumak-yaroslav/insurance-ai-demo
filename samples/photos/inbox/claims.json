@@ -1,0 +1,57 @@
+[
+  {
+    "claim_id": "CLM-2026-5501",
+    "date": "2026-12-03",
+    "plate": "10-NH-428",
+    "vehicle": "Toyota Corolla",
+    "colour": "black",
+    "photos": [
+      "CLM-2026-5501_1.jpg"
+    ],
+    "story": "Mirrored and cropped copy of CLM-2024-1074_1.jpg from claim CLM-2024-1074 (2024-04-01), EXIF stripped, claimed for another vehicle"
+  },
+  {
+    "claim_id": "CLM-2026-5502",
+    "date": "2026-12-04",
+    "plate": "23-HH-761",
+    "vehicle": "Nissan Sunny",
+    "colour": "black",
+    "photos": [
+      "CLM-2026-5502_1.jpg"
+    ],
+    "story": "Re-saved copy of CLM-2024-1037_1.jpg (claim CLM-2024-1037, 2024-03-04): same vehicle claims the same damage again"
+  },
+  {
+    "claim_id": "CLM-2026-5503",
+    "date": "2026-12-06",
+    "plate": "94-HH-328",
+    "vehicle": "Kia Rio",
+    "colour": "black",
+    "photos": [
+      "CLM-2026-5503_1.jpg"
+    ],
+    "story": "Genuine new photo: same colour and side as CLM-2024-1074_1.jpg, different car and damage - no match expected"
+  },
+  {
+    "claim_id": "CLM-2026-5504",
+    "date": "2026-12-07",
+    "plate": "68-EV-379",
+    "vehicle": "Mercedes-Benz E240",
+    "colour": "white",
+    "photos": [
+      "CLM-2026-5504_1.jpg"
+    ],
+    "story": "Genuine new photo: same colour and side as CLM-2024-1407_1.jpg, different car and damage - no match expected"
+  },
+  {
+    "claim_id": "CLM-2026-5505",
+    "date": "2026-12-09",
+    "plate": "27-DM-694",
+    "vehicle": "Lada Granta",
+    "colour": "white",
+    "photos": [
+      "CLM-2026-5505_1.jpg"
+    ],
+    "story": "Close crop of CLM-2024-1407_1.jpg (claim CLM-2024-1407, 2024-11-29): was the earlier damage ever repaired?"
+  }
+]

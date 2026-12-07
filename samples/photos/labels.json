@@ -1,0 +1,502 @@
+{
+  "archive/CLM-2024-1037_1.jpg": {
+    "side": "front",
+    "parts": [
+      "bonnet",
+      "grille"
+    ],
+    "severity": "moderate",
+    "plate": "23-HH-761",
+    "colour": "black",
+    "plate_visible": true
+  },
+  "archive/CLM-2024-1037_2.jpg": {
+    "side": "right",
+    "parts": [
+      "mirror"
+    ],
+    "severity": "minor",
+    "plate": "23-HH-761",
+    "colour": "black",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1074_1.jpg": {
+    "side": "left",
+    "parts": [
+      "rear door",
+      "rear wing"
+    ],
+    "severity": "moderate",
+    "plate": "60-BA-437",
+    "colour": "black",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1074_2.jpg": {
+    "side": "front",
+    "parts": [
+      "grille"
+    ],
+    "severity": "minor",
+    "plate": "60-BA-437",
+    "colour": "black",
+    "plate_visible": true
+  },
+  "archive/CLM-2024-1111_1.jpg": {
+    "side": "right",
+    "parts": [
+      "front wing",
+      "rear wing"
+    ],
+    "severity": "moderate",
+    "plate": "32-ZD-735",
+    "colour": "green",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1148_1.jpg": {
+    "side": "left",
+    "parts": [
+      "front wing"
+    ],
+    "severity": "minor",
+    "plate": "61-BN-304",
+    "colour": "blue",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1148_2.jpg": {
+    "side": "right",
+    "parts": [
+      "mirror",
+      "rear door"
+    ],
+    "severity": "moderate",
+    "plate": "61-BN-304",
+    "colour": "blue",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1185_1.jpg": {
+    "side": "front",
+    "parts": [
+      "bumper"
+    ],
+    "severity": "minor",
+    "plate": "75-LX-601",
+    "colour": "silver",
+    "plate_visible": true
+  },
+  "archive/CLM-2024-1222_1.jpg": {
+    "side": "left",
+    "parts": [
+      "rear door",
+      "rear wing"
+    ],
+    "severity": "severe",
+    "plate": "39-RN-413",
+    "colour": "black",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1259_1.jpg": {
+    "side": "right",
+    "parts": [
+      "front wing"
+    ],
+    "severity": "minor",
+    "plate": "11-DE-920",
+    "colour": "beige",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1259_2.jpg": {
+    "side": "front",
+    "parts": [
+      "bumper",
+      "grille"
+    ],
+    "severity": "moderate",
+    "plate": "11-DE-920",
+    "colour": "beige",
+    "plate_visible": true
+  },
+  "archive/CLM-2024-1296_1.jpg": {
+    "side": "left",
+    "parts": [
+      "rear door"
+    ],
+    "severity": "minor",
+    "plate": "59-XS-108",
+    "colour": "white",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1333_1.jpg": {
+    "side": "right",
+    "parts": [
+      "front wing"
+    ],
+    "severity": "minor",
+    "plate": "34-TZ-103",
+    "colour": "black",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1333_2.jpg": {
+    "side": "left",
+    "parts": [
+      "front door",
+      "mirror"
+    ],
+    "severity": "moderate",
+    "plate": "34-TZ-103",
+    "colour": "black",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1370_1.jpg": {
+    "side": "front",
+    "parts": [
+      "bonnet",
+      "headlight"
+    ],
+    "severity": "moderate",
+    "plate": "43-KJ-909",
+    "colour": "green",
+    "plate_visible": true
+  },
+  "archive/CLM-2024-1407_1.jpg": {
+    "side": "rear",
+    "parts": [
+      "boot lid",
+      "bumper"
+    ],
+    "severity": "moderate",
+    "plate": "27-DM-694",
+    "colour": "white",
+    "plate_visible": true
+  },
+  "archive/CLM-2024-1407_2.jpg": {
+    "side": "right",
+    "parts": [
+      "front wing",
+      "rear wing"
+    ],
+    "severity": "moderate",
+    "plate": "27-DM-694",
+    "colour": "white",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1444_1.jpg": {
+    "side": "front",
+    "parts": [
+      "grille",
+      "headlight"
+    ],
+    "severity": "moderate",
+    "plate": "25-DX-361",
+    "colour": "grey",
+    "plate_visible": true
+  },
+  "archive/CLM-2024-1481_1.jpg": {
+    "side": "left",
+    "parts": [
+      "front wing"
+    ],
+    "severity": "minor",
+    "plate": "43-NJ-330",
+    "colour": "grey",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1481_2.jpg": {
+    "side": "right",
+    "parts": [
+      "front door",
+      "rear wing"
+    ],
+    "severity": "moderate",
+    "plate": "43-NJ-330",
+    "colour": "grey",
+    "plate_visible": false
+  },
+  "archive/CLM-2024-1518_1.jpg": {
+    "side": "rear",
+    "parts": [
+      "boot lid",
+      "bumper"
+    ],
+    "severity": "moderate",
+    "plate": "69-ND-923",
+    "colour": "blue",
+    "plate_visible": true
+  },
+  "archive/CLM-2024-1518_2.jpg": {
+    "side": "front",
+    "parts": [
+      "bumper",
+      "grille"
+    ],
+    "severity": "moderate",
+    "plate": "69-ND-923",
+    "colour": "blue",
+    "plate_visible": true
+  },
+  "archive/CLM-2025-1555_1.jpg": {
+    "side": "front",
+    "parts": [
+      "bonnet"
+    ],
+    "severity": "minor",
+    "plate": "27-MX-233",
+    "colour": "black",
+    "plate_visible": true
+  },
+  "archive/CLM-2025-1555_2.jpg": {
+    "side": "left",
+    "parts": [
+      "rear wing"
+    ],
+    "severity": "minor",
+    "plate": "27-MX-233",
+    "colour": "black",
+    "plate_visible": false
+  },
+  "archive/CLM-2025-1592_1.jpg": {
+    "side": "left",
+    "parts": [
+      "rear wing"
+    ],
+    "severity": "minor",
+    "plate": "85-ZB-805",
+    "colour": "black",
+    "plate_visible": false
+  },
+  "archive/CLM-2025-1629_1.jpg": {
+    "side": "right",
+    "parts": [
+      "front door",
+      "rear door"
+    ],
+    "severity": "moderate",
+    "plate": "82-VV-318",
+    "colour": "silver",
+    "plate_visible": false
+  },
+  "archive/CLM-2025-1666_1.jpg": {
+    "side": "front",
+    "parts": [
+      "bonnet",
+      "bumper"
+    ],
+    "severity": "severe",
+    "plate": "82-NK-286",
+    "colour": "red",
+    "plate_visible": true
+  },
+  "archive/CLM-2025-1703_1.jpg": {
+    "side": "right",
+    "parts": [
+      "rear wing"
+    ],
+    "severity": "minor",
+    "plate": "82-VR-645",
+    "colour": "silver",
+    "plate_visible": false
+  },
+  "archive/CLM-2025-1703_2.jpg": {
+    "side": "rear",
+    "parts": [
+      "bumper",
+      "tail light"
+    ],
+    "severity": "moderate",
+    "plate": "82-VR-645",
+    "colour": "silver",
+    "plate_visible": true
+  },
+  "archive/CLM-2025-1740_1.jpg": {
+    "side": "left",
+    "parts": [
+      "rear door"
+    ],
+    "severity": "minor",
+    "plate": "88-MT-292",
+    "colour": "grey",
+    "plate_visible": false
+  },
+  "archive/CLM-2025-1777_1.jpg": {
+    "side": "rear",
+    "parts": [
+      "boot lid",
+      "tail light"
+    ],
+    "severity": "moderate",
+    "plate": "54-NL-340",
+    "colour": "blue",
+    "plate_visible": true
+  },
+  "archive/CLM-2025-1814_1.jpg": {
+    "side": "front",
+    "parts": [
+      "headlight"
+    ],
+    "severity": "minor",
+    "plate": "14-XN-104",
+    "colour": "red",
+    "plate_visible": true
+  },
+  "archive/CLM-2025-1851_1.jpg": {
+    "side": "rear",
+    "parts": [
+      "bumper",
+      "tail light"
+    ],
+    "severity": "moderate",
+    "plate": "83-SX-288",
+    "colour": "beige",
+    "plate_visible": true
+  },
+  "archive/CLM-2025-1888_1.jpg": {
+    "side": "right",
+    "parts": [
+      "front wing"
+    ],
+    "severity": "minor",
+    "plate": "72-LL-766",
+    "colour": "silver",
+    "plate_visible": false
+  },
+  "archive/CLM-2025-1888_2.jpg": {
+    "side": "rear",
+    "parts": [
+      "tail light"
+    ],
+    "severity": "minor",
+    "plate": "72-LL-766",
+    "colour": "silver",
+    "plate_visible": true
+  },
+  "archive/CLM-2026-1925_1.jpg": {
+    "side": "front",
+    "parts": [
+      "grille",
+      "headlight"
+    ],
+    "severity": "moderate",
+    "plate": "30-TA-872",
+    "colour": "red",
+    "plate_visible": true
+  },
+  "archive/CLM-2026-1925_2.jpg": {
+    "side": "left",
+    "parts": [
+      "mirror",
+      "rear wing"
+    ],
+    "severity": "severe",
+    "plate": "30-TA-872",
+    "colour": "red",
+    "plate_visible": false
+  },
+  "archive/CLM-2026-1962_1.jpg": {
+    "side": "front",
+    "parts": [
+      "bonnet",
+      "headlight"
+    ],
+    "severity": "severe",
+    "plate": "55-SK-855",
+    "colour": "green",
+    "plate_visible": true
+  },
+  "archive/CLM-2026-1999_1.jpg": {
+    "side": "front",
+    "parts": [
+      "grille"
+    ],
+    "severity": "minor",
+    "plate": "76-TT-338",
+    "colour": "black",
+    "plate_visible": true
+  },
+  "archive/CLM-2026-1999_2.jpg": {
+    "side": "left",
+    "parts": [
+      "mirror",
+      "rear door"
+    ],
+    "severity": "severe",
+    "plate": "76-TT-338",
+    "colour": "black",
+    "plate_visible": false
+  },
+  "archive/CLM-2026-2036_1.jpg": {
+    "side": "rear",
+    "parts": [
+      "bumper",
+      "tail light"
+    ],
+    "severity": "moderate",
+    "plate": "16-PD-306",
+    "colour": "black",
+    "plate_visible": true
+  },
+  "archive/CLM-2026-2036_2.jpg": {
+    "side": "left",
+    "parts": [
+      "front wing",
+      "rear wing"
+    ],
+    "severity": "severe",
+    "plate": "16-PD-306",
+    "colour": "black",
+    "plate_visible": false
+  },
+  "inbox/CLM-2026-5501_1.jpg": {
+    "side": "right",
+    "parts": [
+      "rear door",
+      "rear wing"
+    ],
+    "severity": "moderate",
+    "plate": "10-NH-428",
+    "colour": "black",
+    "plate_visible": false
+  },
+  "inbox/CLM-2026-5502_1.jpg": {
+    "side": "front",
+    "parts": [
+      "bonnet",
+      "grille"
+    ],
+    "severity": "moderate",
+    "plate": "23-HH-761",
+    "colour": "black",
+    "plate_visible": true
+  },
+  "inbox/CLM-2026-5503_1.jpg": {
+    "side": "left",
+    "parts": [
+      "front wing",
+      "rear door"
+    ],
+    "severity": "moderate",
+    "plate": "94-HH-328",
+    "colour": "black",
+    "plate_visible": false
+  },
+  "inbox/CLM-2026-5504_1.jpg": {
+    "side": "rear",
+    "parts": [
+      "boot lid",
+      "tail light"
+    ],
+    "severity": "moderate",
+    "plate": "68-EV-379",
+    "colour": "white",
+    "plate_visible": true
+  },
+  "inbox/CLM-2026-5505_1.jpg": {
+    "side": "rear",
+    "parts": [
+      "boot lid",
+      "bumper"
+    ],
+    "severity": "moderate",
+    "plate": "27-DM-694",
+    "colour": "white",
+    "plate_visible": true
+  }
+}

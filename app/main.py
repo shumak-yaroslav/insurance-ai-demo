@@ -20,7 +20,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
-from . import certificate, config, intake, llm, meetlog, pipeline, registry
+from . import certificate, config, intake, llm, meetlog, photos, pipeline, registry
 
 STATIC = config.ROOT / "app" / "static"
 
@@ -275,6 +275,71 @@ async def meeting_export(req: Request):
         return _err(e, 409)
 
 
+# ---------------------------------------------------------------- UC 03 · 04 incident photos
+async def photos_report(_: Request):
+    return _json(await run_in_threadpool(photos.report))
+
+
+async def photos_batch(req: Request):
+    return _json(photos.start_batch(req.query_params.get("actor", "claims.analyst")))
+
+
+async def photos_inbox(_: Request):
+    return _json({"claims": photos.inbox(), "archive": len(photos._archive_photos())})
+
+
+async def photos_check(req: Request):
+    try:
+        return _json(await heavy(photos.check_claim, req.path_params["cid"], req.query_params.get("actor", "claims.expert")))
+    except KeyError as e:
+        return _err(e, 404)
+    except Exception as e:
+        return _err(e)
+
+
+async def photos_claim(req: Request):
+    try:
+        return _json(photos.get_check(req.path_params["cid"]))
+    except KeyError as e:
+        return _err(e, 404)
+
+
+async def photos_pair(req: Request):
+    try:
+        png = await run_in_threadpool(photos.pair_image, req.query_params["photo"], req.query_params["archive"])
+        return Response(png, media_type="image/png")
+    except KeyError as e:
+        return _err(e, 404)
+
+
+async def photos_file(req: Request):
+    try:
+        path = photos.resolve(req.path_params["rel"])
+    except KeyError as e:
+        return _err(e, 404)
+    w = req.query_params.get("w")
+    if w:
+        def thumb():
+            im = Image.open(path).convert("RGB")
+            im.thumbnail((int(w), int(w)))
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=82)
+            return buf.getvalue()
+        return Response(await run_in_threadpool(thumb), media_type="image/jpeg",
+                        headers={"cache-control": "max-age=3600"})
+    return FileResponse(path)
+
+
+async def photos_upload(req: Request):
+    if not config.ALLOW_UPLOADS:
+        return _json({"error": "uploads are disabled in this public demo - use the sample claims"}, 403)
+    try:
+        return _json(photos.save_upload(req.query_params.get("filename", "photo.jpg"), await req.body(),
+                                        req.query_params.get("plate", "")))
+    except ValueError as e:
+        return _err(e, 400)
+
+
 # ---------------------------------------------------------------- shared
 async def run_all(req: Request):
     actor = req.query_params.get("actor", "operator")
@@ -290,6 +355,8 @@ async def run_all(req: Request):
 def _reset():
     registry.init(reset=True)
     meetlog.init()
+    photos.init()
+    photos.JOB.update(running=False, done=0, total=0, started=None, finished=None, error=None)
     for p in (config.GENERATED_DIR, config.UPLOADS_DIR):
         if p.exists():
             shutil.rmtree(p)
@@ -341,6 +408,14 @@ routes = [
     Route("/api/meetings/{mid}/approve", meeting_approve, methods=["POST"]),
     Route("/api/meetings/{mid}/export.{fmt}", meeting_export),
     Route("/api/meetings/{mid}", meeting),
+    Route("/api/photos/report", photos_report),
+    Route("/api/photos/batch", photos_batch, methods=["POST"]),
+    Route("/api/photos/inbox", photos_inbox),
+    Route("/api/photos/upload", photos_upload, methods=["POST"]),
+    Route("/api/photos/pair.png", photos_pair),
+    Route("/api/photos/file/{rel:path}", photos_file),
+    Route("/api/photos/claims/{cid}/check", photos_check, methods=["POST"]),
+    Route("/api/photos/claims/{cid}", photos_claim),
     Route("/api/registry", reg),
     Route("/api/findings/{fid:int}/review", review, methods=["POST"]),
     Route("/api/audit", audit),
@@ -348,4 +423,5 @@ routes = [
 
 registry.init()
 meetlog.init()
+photos.init()
 app = Starlette(routes=routes, middleware=[Middleware(PasswordGate)])

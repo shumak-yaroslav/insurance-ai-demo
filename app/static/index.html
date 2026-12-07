@@ -166,6 +166,20 @@ table.acts td{vertical-align:top}
 table.acts input[type=date]{width:100%}
 table.acts .flag{margin-left:0}
 
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px;margin-top:10px}
+.vcard{display:grid;grid-template-columns:96px 1fr;gap:14px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{height:56px;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
+.bars{margin-top:8px}
+.bar{display:grid;grid-template-columns:70px 1fr 28px;gap:8px;align-items:center;font-size:12.5px;margin:4px 0}
+.bar div{background:var(--line2);border-radius:4px;height:12px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.bar b{text-align:right}
+.progress{width:260px;height:6px;background:var(--line2);border-radius:4px;margin-top:6px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.dupgrid{display:grid;grid-template-columns:260px 1fr;gap:14px;margin-top:14px;align-items:start}
+img.pair{width:100%;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+
 </style>
 </head>
 <body>
@@ -213,14 +227,14 @@ const UCS = [
    sub:"ID, licence and registration in; inconsistencies flagged; certificate out", method:"Document AI · OCR · cross-document rules",
    kpi:"≥98% accuracy on critical fields · wrong-document precision · false rejection rate", status:"ready"},
   {id:"03", n:"03", code:"AIUC-011", title:"Duplicate Incident Photos", sub:"Photos reused across claims, even mirrored or cropped",
-   method:"Computer vision · image fingerprinting · risk scoring", kpi:"False fraud alert rate", status:"next",
+   method:"Computer vision · image fingerprinting · risk scoring", kpi:"False fraud alert rate", status:"ready", href:"#/dup",
    plan:["New claim photo is fingerprinted (perceptual hash on the photo, its mirror and centre crops) and compared with the archive",
          "Matched pair side by side: keypoint matches drawn between photos, similarity %, edit detected (mirror / crop)",
          "Signals next to the match: plate read by the vision model, EXIF date present or stripped, vehicle colour",
          "Prioritised for an expert; the model never decides on fraud"],
    reuse:"Perceptual hash and archive lookup already run here for scanned documents (registry: “document used in another application”)."},
   {id:"04", n:"04", code:"AIUC-011", title:"Damage Grouping", sub:"Front, rear and side damage report from incident photos",
-   method:"Object detection · damage localisation · severity", kpi:"Manual review time saved", status:"next",
+   method:"Object detection · damage localisation · severity", kpi:"Manual review time saved", status:"ready", href:"#/damage",
    plan:["Batch of incident photos read by a vision model into a fixed schema: side, damaged parts, severity",
          "Distribution across front / rear / left / right / roof for the whole batch",
          "Per-vehicle damage report in the style of Carfax / Encar: car outline with the affected sides highlighted",
@@ -293,6 +307,9 @@ function renderSide() {
              o ? pill(a.certificate ? "Issued" : o[0].split(" ·")[0], a.certificate ? "p-ok" : o[2]) : pill("not run", "p-mute"));
   }
   h += nav("#/new", "+ New application", "Upload your own documents");
+  h += `<h4>03 · 04 Incident photos</h4>`;
+  h += nav("#/dup", "03 · Duplicate photos", "New claims vs the photo archive", "", view.startsWith("#/dup"));
+  h += nav("#/damage", "04 · Damage grouping", "Batch report: side, parts, severity");
   h += `<h4>06 MeetLog</h4>`;
   h += nav("#/meet", "Meeting → protocol", "Teams / Zoom transcript, owner approval", "", view.startsWith("#/meet"));
   h += `<h4>Next use cases</h4>`;
@@ -330,6 +347,12 @@ function viewHome() {
       <li><b>C</b>: an electricity bill uploaded instead of the ID card, and a category-C truck with a B-only licence. The certificate cannot be issued until the applicant re-uploads; the model never rejects on its own.</li>
       <li><b>+ New application</b>: upload three documents, the form fills itself (UC1), then the same checks run (UC2).</li>
       <li><b>Operator queue</b>: verdicts turn into rule precision and the false-flag rate — the AIUC-010 KPIs.</li></ol></div>
+    <h2>How to show 03 · 04 in three minutes</h2>
+    <div class="card"><ol style="margin:0;padding-left:20px">
+      <li><b>04 · Damage grouping</b> → <b>Analyse 42 photos</b>: distribution by side and severity, then a damage map per vehicle.</li>
+      <li><b>03 · Duplicate photos</b> → <b>CLM-2026-5501</b> → <b>Check against archive</b>: a mirrored and cropped photo from another car's 2024 claim, keypoints joined on the pair, plate on the form differs, EXIF stripped.</li>
+      <li><b>CLM-2026-5503</b>: same colour and side as an archived photo, but a different car — no match. This is the false-alert KPI.</li>
+      <li>Give the finding a verdict; it lands in the <b>Operator queue</b> with rule precision.</li></ol></div>
     <h2>How to show 06 · MeetLog in three minutes</h2>
     <div class="card"><ol style="margin:0;padding-left:20px">
       <li><b>Document AI Pilot Steering</b> → <b>Draft protocol</b>: the protocol from slide 23 appears next to the transcript; hover <span class="mono">▸ 00:12:05</span> to see where a decision came from.</li>
@@ -555,7 +578,7 @@ async function viewQueue() {
     <h2>Precision per rule</h2><div class="card fit"><table><thead><tr><th>Rule</th><th>Title</th><th>Flags</th><th>Confirmed</th><th>Partly</th><th>False flag</th><th>Calibration</th><th>Pending</th><th>Precision</th></tr></thead><tbody>
       ${q.map(x => `<tr><td class="mono">${esc(x.rule_id)}</td><td>${esc(x.title)}</td><td>${x.n}</td><td>${x.confirmed}</td><td>${x.partly}</td><td>${x.not_confirmed}</td><td>${x.calibration}</td><td>${x.pending}</td><td>${x.precision == null ? "—" : Math.round(x.precision * 100) + "%"}</td></tr>`).join("") || `<tr><td colspan="9" class="hint">No findings yet</td></tr>`}</tbody></table></div>
     <h2>All findings</h2><div class="card fit"><table><thead><tr><th>Application</th><th>Severity</th><th>Finding</th><th>Owner</th><th>Status</th><th>Due</th></tr></thead><tbody>
-      ${r.findings.map(f => `<tr><td><a href="#/app/${esc(f.case_id)}">${esc(f.case_id)}</a></td><td>${pill(f.severity, SEV[f.severity])}</td><td>${esc(f.title)}<div class="hint">${esc(f.detail)}</div></td><td>${esc(f.owner)}</td><td>${pill(...(FIND_STATUS[f.status] || [f.status, "p-mute"]))}</td><td>${f.status === "PROPOSED" ? rel(f.due_at) : "—"}</td></tr>`).join("") || `<tr><td colspan="6" class="hint">No findings yet</td></tr>`}</tbody></table></div>`;
+      ${r.findings.map(f => `<tr><td><a href="#/${/^(CLM|UPL)-/.test(f.case_id) ? "dup" : "app"}/${esc(f.case_id)}">${esc(f.case_id)}</a></td><td>${pill(f.severity, SEV[f.severity])}</td><td>${esc(f.title)}<div class="hint">${esc(f.detail)}</div></td><td>${esc(f.owner)}</td><td>${pill(...(FIND_STATUS[f.status] || [f.status, "p-mute"]))}</td><td>${f.status === "PROPOSED" ? rel(f.due_at) : "—"}</td></tr>`).join("") || `<tr><td colspan="6" class="hint">No findings yet</td></tr>`}</tbody></table></div>`;
 }
 async function viewAudit() {
   const rows = await api("/api/audit");
@@ -682,6 +705,122 @@ async function uploadTranscript(file) {
   } catch (e) { toast(e.message); }
 }
 
+// ------------------------------------------------------------------ 04 · damage grouping
+const SEV_COL = {none: "#e3e7ec", minor: "#f1cf7c", moderate: "#e58e45", severe: "#c8373d"};
+const SEV_PILL = {none: "p-mute", minor: "p-info", moderate: "p-warn", severe: "p-bad"};
+const thumb = (rel, w = 240) => `/api/photos/file/${rel}?w=${w}`;
+function carSvg(sides, w = 120) {
+  const c = s => SEV_COL[(sides[s] || {}).severity || "none"];
+  return `<svg viewBox="0 0 120 200" width="${w}" height="${w * 200 / 120}" aria-label="damage map">
+    <rect x="24" y="8" width="72" height="22" rx="10" fill="${c("front")}"/>
+    <rect x="24" y="170" width="72" height="22" rx="10" fill="${c("rear")}"/>
+    <rect x="12" y="34" width="14" height="132" rx="6" fill="${c("left")}"/>
+    <rect x="94" y="34" width="14" height="132" rx="6" fill="${c("right")}"/>
+    <rect x="30" y="34" width="60" height="132" rx="12" fill="#f7f8fa" stroke="#c9d1da"/>
+    <rect x="38" y="62" width="44" height="72" rx="6" fill="${c("roof") === SEV_COL.none ? "#eef1f4" : c("roof")}" stroke="#d5dbe2"/>
+    <text x="60" y="23" font-size="9" text-anchor="middle" fill="#3a4552">FRONT</text>
+    <text x="60" y="185" font-size="9" text-anchor="middle" fill="#3a4552">REAR</text>
+    <text x="19" y="104" font-size="8" text-anchor="middle" fill="#3a4552" transform="rotate(-90 19 100)">LEFT</text>
+    <text x="101" y="104" font-size="8" text-anchor="middle" fill="#3a4552" transform="rotate(90 101 100)">RIGHT</text></svg>`;
+}
+const sevLegend = () => `<div class="legend">${["minor", "moderate", "severe"].map(s => `<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${SEV_COL[s]};margin:0 4px 0 10px;vertical-align:-1px"></span>${s}`).join("")}</div>`;
+function bars(obj, colors) {
+  const max = Math.max(1, ...Object.values(obj));
+  return Object.entries(obj).filter(([k, v]) => v || !["roof", "other", "none"].includes(k)).map(([k, v]) =>
+    `<div class="bar"><span>${esc(k)}</span><div><i style="width:${v / max * 100}%;background:${colors ? colors[k] : "#1f4e79"}"></i></div><b>${v}</b></div>`).join("");
+}
+async function viewDamage() {
+  const r = await api("/api/photos/report");
+  const j = r.job, pct = j.total ? Math.round(j.done / j.total * 100) : 0;
+  const acc = r.accuracy, a = x => x == null ? "—" : Math.round(x * 100) + "%";
+  const head = `<div class="row"><span class="tag">AIUC-011</span>${pill("live demo", "p-ok")}</div>
+    <h1 style="margin-top:8px">04 · Damage grouping: incident photos to a damage report</h1>
+    <div class="sub">A vision model reads every archived incident photo into a fixed schema: side, damaged parts, severity, plate, colour. Code aggregates per batch and per vehicle.</div>
+    <div class="card row" style="margin-top:14px;justify-content:space-between">
+      <div><b>${r.analysed} of ${r.total}</b> photos analysed · model <span class="mono">${esc(r.model)}</span>
+        ${j.running ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="hint">${j.done} / ${j.total}…</div>` : j.error ? `<div class="hint" style="color:var(--bad)">${esc(j.error)}</div>` : j.finished ? `<div class="hint">last batch ${((j.finished - j.started)).toFixed(1)} s · results cached per photo and model</div>` : ""}</div>
+      <button class="btn primary" id="batchBtn" onclick="runBatch()" ${j.running ? "disabled" : ""}>${j.running ? `<span class="spin"></span> Analysing…` : r.analysed ? "Re-run batch" : `Analyse ${r.total} photos`}</button></div>`;
+  if (j.running) setTimeout(() => { if (location.hash.startsWith("#/damage")) viewDamage(); }, 700);
+  if (!r.analysed) { $("#main").innerHTML = head + `<div class="empty">Run the batch to see the damage distribution and per-vehicle reports.</div>`; return; }
+  const dist = `<div class="grid3" style="margin-top:14px">
+    <div class="card"><b>Photos by side</b><div class="bars">${bars(r.by_side)}</div></div>
+    <div class="card"><b>Photos by severity</b><div class="bars">${bars(r.by_severity, SEV_COL)}</div></div>
+    <div class="card"><b>Accuracy against labels</b><div class="hint" style="margin:2px 0 8px">${r.labelled} labelled photos · the KPI a pilot measures first</div>
+      <div class="kv"><dt>Side</dt><dd><b>${a(acc.side)}</b></dd><dt>Severity</dt><dd><b>${a(acc.severity)}</b></dd><dt>Parts (overlap)</dt><dd><b>${a(acc.parts)}</b></dd></div>
+      ${r.model.startsWith("mock") ? `<div class="hint" style="margin-top:8px">Offline mock reads the labels, so 100% here only proves the plumbing. With Claude the same numbers measure the model.</div>` : ""}</div></div>`;
+  const veh = r.vehicles.map(v => `<div class="card vcard">
+    <div>${carSvg(v.sides, 92)}</div>
+    <div style="min-width:0"><div class="row" style="justify-content:space-between"><b>${esc(v.claim_id)}</b>${pill(v.severity, SEV_PILL[v.severity])}</div>
+      <div class="hint">${esc(v.vehicle)} · ${esc(v.colour)} · <span class="mono">${esc(v.plate)}</span> · ${fmtDate(v.date)}</div>
+      <table style="margin-top:6px"><tbody>${Object.entries(v.sides).map(([s, x]) => `<tr><td style="width:56px">${esc(s)}</td><td>${pill(x.severity, SEV_PILL[x.severity])}</td><td class="hint">${esc(x.parts.join(", ") || "—")}</td></tr>`).join("")}</tbody></table>
+      <div class="thumbs">${v.photos.map(p => `<img src="${thumb(p, 160)}" loading="lazy" onclick="zoom('/api/photos/file/${p}')">`).join("")}</div></div></div>`).join("");
+  $("#main").innerHTML = head + dist + `<h2>Per-vehicle damage report <span class="count">${r.vehicles.length}</span></h2>${sevLegend()}<div class="vgrid">${veh}</div>`;
+}
+async function runBatch() {
+  try { await api(`/api/photos/batch?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); await viewDamage(); }
+  catch (e) { toast(e.message); }
+}
+
+// ------------------------------------------------------------------ 03 · duplicate photos
+async function viewDup(cid) {
+  const ib = await api("/api/photos/inbox");
+  if (!cid) cid = (ib.claims[0] || {}).claim_id;
+  const list = `<div class="card" style="padding:8px">${ib.claims.map(c => `<button class="nav ${c.claim_id === cid ? "active" : ""}" onclick="location.hash='#/dup/${esc(c.claim_id)}'">
+      <div class="t"><span>${c.source === "uploads" ? "⬆ " : ""}${esc(c.claim_id)}</span>${c.checked ? (c.matches ? pill(`${c.matches} match`, "p-bad") : pill("no match", "p-ok")) : pill("not checked", "p-mute")}</div>
+      <div class="s">${esc(c.vehicle || "uploaded photo")} · <span class="mono">${esc(c.plate || "—")}</span></div></button>`).join("")}
+    <label class="btn" style="display:block;text-align:center;margin-top:8px">Upload a photo<input type="file" accept=".jpg,.jpeg,.png" hidden onchange="uploadPhoto(this.files[0])"></label></div>`;
+  const head = `<div class="row"><span class="tag">AIUC-011</span>${pill("live demo", "p-ok")}</div>
+    <h1 style="margin-top:8px">03 · Duplicate incident photos</h1>
+    <div class="sub">Each new claim photo is compared with all ${ib.archive} archived photos, also as a mirror image. A match needs hundreds of keypoints that agree on one geometry, so crops and resizes are still caught. The system prioritises; a claims expert decides.</div>`;
+  if (!cid) { $("#main").innerHTML = head + `<div class="empty">No claims in the inbox.</div>`; return; }
+  const d = await api(`/api/photos/claims/${encodeURIComponent(cid)}`);
+  const c = d.claim, res = d.result;
+  const photosOf = c.photos.map(p => `${d.source}/${p}`);
+  const claimCard = `<div class="card"><div class="row" style="justify-content:space-between"><div><b>${esc(c.claim_id)}</b> <span class="hint">· filed ${fmtDate(c.date)}</span></div>
+      <button class="btn primary" id="dupBtn" onclick="checkDup('${esc(cid)}')">${res ? "Re-check" : "Check against archive"}</button></div>
+    <div class="hint" style="margin-top:4px">${esc(c.vehicle || "")} ${c.colour ? "· " + esc(c.colour) : ""} · plate on claim form <span class="mono">${esc(c.plate || "—")}</span></div>
+    ${c.story && res ? `<div class="hint" style="margin-top:4px"><b>Demo scenario:</b> ${esc(c.story)}</div>` : ""}
+    <div class="thumbs">${photosOf.map(p => `<img src="${thumb(p)}" style="height:110px" onclick="zoom('/api/photos/file/${p}')">`).join("")}</div></div>`;
+  let body = "";
+  if (res) {
+    body = res.photos.map(ph => {
+      const m = ph.match;
+      const short = `<table><thead><tr><th>Archive photo</th><th>Claim</th><th>Agreeing keypoints</th><th>Hash distance</th></tr></thead><tbody>${ph.shortlist.map(s =>
+        `<tr><td class="mono">${esc(s.archive.split("/").pop())}${s.mirrored ? ` <span class="hint">(mirrored)</span>` : ""}</td><td>${esc(s.claim_id)}</td><td><b>${s.inliers}</b></td><td>${s.hash_distance}/64</td></tr>`).join("")}</tbody></table>
+        <div class="hint" style="margin-top:6px">A match needs ≥ 200 agreeing keypoints (policy parameter). The perceptual hash alone misses mirrored and cropped copies: compare the distances.</div>`;
+      if (!m) return `<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>${esc(ph.photo.split("/").pop())}</b>${pill("No match in archive", "p-ok")}</div>
+        <div class="hint" style="margin:4px 0 10px">fingerprint <span class="mono">${esc(ph.fingerprint)}</span> · compared with ${ph.archive_size} archive photos</div>${short}</div>`;
+      return `<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>${esc(ph.photo.split("/").pop())} ↔ ${esc(m.archive.split("/").pop())}</b>
+          ${pill(m.same_vehicle ? "Same vehicle, same damage" : "Photo from another vehicle's claim", m.same_vehicle ? "p-warn" : "p-bad")}</div>
+        <div class="hint" style="margin:4px 0 10px">new claim ${esc(c.claim_id)} · archived claim <b>${esc(m.claim.claim_id)}</b> from ${fmtDate(m.claim.date)} · ${esc(m.claim.vehicle)}</div>
+        <img class="pair" src="/api/photos/pair.png?photo=${encodeURIComponent(ph.photo)}&archive=${encodeURIComponent(m.archive)}" onclick="zoom(this.src)">
+        <div class="hint">Lines join keypoints that agree on one geometry${m.mirrored ? "; the new photo was flipped back before matching" : ""}.</div>
+        <table style="margin-top:10px"><thead><tr><th>Signal</th><th>Value</th><th>Detail</th></tr></thead><tbody>${m.signals.map(s =>
+          `<tr><td>${esc(s.signal)}</td><td>${pill(s.value, s.level === "high" ? "p-bad" : s.level === "medium" ? "p-warn" : "p-info")}</td><td class="hint">${esc(s.detail)}</td></tr>`).join("")}</tbody></table>
+        <details><summary>Shortlist (top 5 of ${ph.archive_size}) · fingerprint ${esc(ph.fingerprint)}</summary>${short}</details></div>`;
+    }).join("");
+    const nm = res.photos.filter(p => p.match).length;
+    body = `<div class="banner ${nm ? "b-warn" : "b-ok"}"><b>${nm ? "Prioritised for expert review" : "No duplicate found"}</b>
+      <div>${nm ? `${nm} photo(s) match the archive. The claim is not rejected: the expert gives each finding a verdict.` : "Every photo was compared with the archive, including mirrored copies."} · checked ${fmtTime(res.checked_at)}</div></div>` + body;
+    if (d.findings.length) body += `<h2>Findings for the claims expert</h2>` + d.findings.map(findingCard).join("");
+  }
+  $("#main").innerHTML = head + `<div class="dupgrid"><div>${list}</div><div>${claimCard}${body}</div></div>`;
+}
+async function checkDup(cid) {
+  const b = $("#dupBtn"); b.disabled = true; b.innerHTML = `<span class="spin"></span> Comparing…`;
+  try { await api(`/api/photos/claims/${encodeURIComponent(cid)}/check?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); await viewDup(cid); }
+  catch (e) { toast(e.message); b.disabled = false; b.textContent = "Check against archive"; }
+}
+async function uploadPhoto(file) {
+  if (!file) return;
+  const plate = prompt("Plate number on the claim form (optional)", "") || "";
+  try {
+    const r = await fetch(`/api/photos/upload?filename=${encodeURIComponent(file.name)}&plate=${encodeURIComponent(plate)}`, {method: "POST", body: file});
+    const data = await r.json(); if (!r.ok) throw new Error(data.error);
+    location.hash = `#/dup/${encodeURIComponent(data.claim_id)}`;
+  } catch (e) { toast(e.message); }
+}
+
 // ------------------------------------------------------------------ router
 async function route() {
   renderSide();
@@ -690,6 +829,8 @@ async function route() {
     if (h.startsWith("#/app/")) await viewApp(decodeURIComponent(h.slice(6)));
     else if (h === "#/new") viewNew();
     else if (h.startsWith("#/uc/")) h === "#/uc/06" ? await viewMeet() : viewUC(h.slice(5));
+    else if (h.startsWith("#/dup")) await viewDup(h.length > 6 ? decodeURIComponent(h.slice(6)) : null);
+    else if (h === "#/damage") await viewDamage();
     else if (h.startsWith("#/meet")) await viewMeet(h.length > 7 ? decodeURIComponent(h.slice(7)) : null);
     else if (h === "#/queue") await viewQueue();
     else if (h === "#/audit") await viewAudit();

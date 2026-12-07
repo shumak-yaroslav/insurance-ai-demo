@@ -10,3 +10,4 @@ pytesseract>=0.3.10
 # certificate PDFs and synthetic samples
 reportlab>=4.0
 numpy>=1.26
+opencv-python-headless>=4.9
