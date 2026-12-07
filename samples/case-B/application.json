@@ -1,0 +1,20 @@
+{
+  "case_id": "B",
+  "title": "Plate typo, car owned by someone else",
+  "submitted_at": "2026-12-06",
+  "policy_start": "2026-12-12",
+  "story": "The applicant swapped two digits of the plate in the form (482 instead of 428); the car is registered to another person; the licence was uploaded as a scan. Expected: routed to an operator with 1 mismatch and 1 warning; the certificate uses the registration's plate.",
+  "form": {
+    "policyholder_name": "NARGIZ HUSEYNOVA",
+    "personal_number": "7RM2K4D",
+    "date_of_birth": "1991-02-08",
+    "plate_number": "10-NH-482",
+    "registration_number": "AC550134",
+    "licence_number": "BC204518"
+  },
+  "documents": {
+    "id_card": "id_card.pdf",
+    "driving_licence": "driving_licence_scan.pdf",
+    "vehicle_registration": "vehicle_registration.pdf"
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "policy": "motor-certificate",
+  "version": "motor-certificate-v1.0",
+  "effective_from": "2026-12-01",
+  "requested_documents": {
+    "id_card": "ID card",
+    "driving_licence": "Driving licence",
+    "vehicle_registration": "Vehicle registration certificate"
+  },
+  "parameters": {
+    "name_similarity_threshold": 0.85,
+    "modified_after_days_threshold": 1,
+    "phash_max_distance": 12,
+    "policy_term_months": 12,
+    "formats": {
+      "plate_number": "^\\d{2}[A-Z]{2}\\d{3}$",
+      "vin": "^[A-HJ-NPR-Z0-9]{17}$",
+      "personal_number": "^[A-Z0-9]{7}$"
+    },
+    "licence_covers": {
+      "A1": [
+        "A1",
+        "A2",
+        "A"
+      ],
+      "A": [
+        "A"
+      ],
+      "B": [
+        "B"
+      ],
+      "C1": [
+        "C1",
+        "C"
+      ],
+      "C": [
+        "C"
+      ],
+      "D1": [
+        "D1",
+        "D"
+      ],
+      "D": [
+        "D"
+      ],
+      "BE": [
+        "BE"
+      ],
+      "CE": [
+        "CE"
+      ]
+    }
+  },
+  "routing": {
+    "auto_issue_when": "no finding at or above the route severities and every critical field verified",
+    "route_severities": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "require_reliable_critical_fields": true
+  },
+  "owners": {
+    "Operator": {
+      "due_hours": {
+        "high": 2,
+        "medium": 8,
+        "low": 24,
+        "info": 168
+      }
+    },
+    "Fraud": {
+      "due_hours": {
+        "high": 2,
+        "medium": 8,
+        "low": 48,
+        "info": 168
+      }
+    },
+    "Security": {
+      "due_hours": {
+        "high": 1,
+        "medium": 4,
+        "low": 24,
+        "info": 168
+      }
+    }
+  },
+  "rules": {
+    "R-UP-01": {
+      "title": "File passes the upload safety check",
+      "severity": "high",
+      "owner": "Security",
+      "blocks_certificate": true
+    },
+    "R-DOC-01": {
+      "title": "Uploaded document is the one requested",
+      "severity": "high",
+      "owner": "Operator",
+      "blocks_certificate": true
+    },
+    "R-DOC-02": {
+      "title": "Every page processed",
+      "severity": "medium",
+      "owner": "Operator",
+      "blocks_certificate": false
+    },
+    "R-EXT-01": {
+      "title": "Critical fields read reliably",
+      "severity": "medium",
+      "owner": "Operator",
+      "blocks_certificate": false
+    },
+    "R-ID-01": {
+      "title": "ID card MRZ check digits valid",
+      "severity": "medium",
+      "owner": "Operator",
+      "blocks_certificate": false
+    },
+    "R-ID-02": {
+      "title": "ID card visual zone matches MRZ",
+      "severity": "high",
+      "owner": "Fraud",
+      "blocks_certificate": true
+    },
+    "R-ID-03": {
+      "title": "ID card valid on policy start",
+      "severity": "high",
+      "owner": "Operator",
+      "blocks_certificate": true
+    },
+    "R-X-01": {
+      "title": "Same person on ID card and licence",
+      "severity": "high",
+      "owner": "Operator",
+      "blocks_certificate": true
+    },
+    "R-X-02": {
+      "title": "Same date of birth on ID card and licence",
+      "severity": "high",
+      "owner": "Fraud",
+      "blocks_certificate": true
+    },
+    "R-FORM-01": {
+      "title": "Form: name matches ID card",
+      "severity": "medium",
+      "owner": "Operator",
+      "blocks_certificate": false
+    },
+    "R-FORM-02": {
+      "title": "Form: personal number matches ID card",
+      "severity": "high",
+      "owner": "Operator",
+      "blocks_certificate": false
+    },
+    "R-FORM-03": {
+      "title": "Form: plate number matches registration",
+      "severity": "medium",
+      "owner": "Operator",
+      "blocks_certificate": false
+    },
+    "R-FORM-04": {
+      "title": "Form: registration number matches certificate",
+      "severity": "medium",
+      "owner": "Operator",
+      "blocks_certificate": false
+    },
+    "R-FORM-05": {
+      "title": "Form: licence number matches licence",
+      "severity": "medium",
+      "owner": "Operator",
+      "blocks_certificate": false
+    },
+    "R-LIC-01": {
+      "title": "Licence valid on policy start",
+      "severity": "high",
+      "owner": "Operator",
+      "blocks_certificate": true
+    },
+    "R-LIC-02": {
+      "title": "Licence category covers the vehicle",
+      "severity": "high",
+      "owner": "Operator",
+      "blocks_certificate": true
+    },
+    "R-VEH-01": {
+      "title": "Vehicle owner is the policyholder",
+      "severity": "low",
+      "owner": "Operator",
+      "blocks_certificate": false
+    },
+    "R-FMT-01": {
+      "title": "Plate, VIN and PIN formats valid",
+      "severity": "medium",
+      "owner": "Operator",
+      "blocks_certificate": false
+    },
+    "R-INT-02": {
+      "title": "No edits after the document was created",
+      "severity": "medium",
+      "owner": "Fraud",
+      "blocks_certificate": true
+    },
+    "R-INT-04": {
+      "title": "Document not used in another application",
+      "severity": "high",
+      "owner": "Fraud",
+      "blocks_certificate": true
+    },
+    "R-INT-05": {
+      "title": "No hidden text in the document",
+      "severity": "high",
+      "owner": "Fraud",
+      "blocks_certificate": true
+    },
+    "R-INT-06": {
+      "title": "No instructions addressed to automated reviewers",
+      "severity": "high",
+      "owner": "Fraud",
+      "blocks_certificate": true
+    }
+  }
+}

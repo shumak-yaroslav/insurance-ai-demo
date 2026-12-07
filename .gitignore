@@ -1,0 +1,9 @@
+.env
+demo.sqlite3
+__pycache__/
+.venv/
+uploads/
+.cache/
+.DS_Store
+generated/
+.claude/

@@ -1,0 +1,20 @@
+{
+  "case_id": "C",
+  "title": "Wrong file uploaded, licence does not cover a truck",
+  "submitted_at": "2026-12-07",
+  "policy_start": "2026-12-15",
+  "story": "An electricity bill was uploaded where the ID card was requested, and the vehicle is a category C truck while the licence covers only B. Expected: operator review; the certificate cannot be issued until the applicant sends the right documents.",
+  "form": {
+    "policyholder_name": "TURAL ALIYEV",
+    "personal_number": "2HT5W9B",
+    "date_of_birth": "1979-11-30",
+    "plate_number": "90-TA-315",
+    "registration_number": "AD771209",
+    "licence_number": "BD118842"
+  },
+  "documents": {
+    "id_card": "electricity_bill.pdf",
+    "driving_licence": "driving_licence.pdf",
+    "vehicle_registration": "vehicle_registration.pdf"
+  }
+}

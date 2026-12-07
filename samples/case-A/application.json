@@ -1,0 +1,20 @@
+{
+  "case_id": "A",
+  "title": "Clean application",
+  "submitted_at": "2026-12-05",
+  "policy_start": "2026-12-10",
+  "story": "Three born-digital documents; the form matches them. Expected: certificate issued straight through, no operator.",
+  "form": {
+    "policyholder_name": "ELMAR MAMMADOV",
+    "personal_number": "5ZK7P2Q",
+    "date_of_birth": "1987-06-20",
+    "plate_number": "99-DJ-997",
+    "registration_number": "AB931997",
+    "licence_number": "BB731394"
+  },
+  "documents": {
+    "id_card": "id_card.pdf",
+    "driving_licence": "driving_licence.pdf",
+    "vehicle_registration": "vehicle_registration.pdf"
+  }
+}

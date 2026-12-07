@@ -1,0 +1,26 @@
+# Render Blueprint: New -> Blueprint -> pick this repository.
+services:
+  - type: web
+    name: insurance-ai-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: LLM_PROVIDER
+        value: anthropic
+      - key: ANTHROPIC_MODEL
+        value: claude-sonnet-5-5
+      - key: ALLOW_UPLOADS        # synthetic/test documents only: files go to the model in the header
+        value: "true"
+      - key: OCR_DPI              # 0.1 CPU / 512 MB: lighter OCR
+        value: "200"
+      - key: OMP_THREAD_LIMIT     # Tesseract: one thread, less memory
+        value: "1"
+      - key: GENERATED_DIR        # issued certificates; the free tier wipes them on restart
+        value: /tmp/generated
+      - key: ANTHROPIC_API_KEY    # asked once in the Render dashboard, never stored in git
+        sync: false
+      - key: DEMO_PASSWORD        # the password the presenter types in the browser
+        sync: false

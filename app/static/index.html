@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>AI in Insurance Document &amp; Claims Processing · Demo</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#fff; --ink:#16202c; --ink2:#5b6675; --line:#e3e7ec; --line2:#eef1f4;
+  --brand:#1f4e79; --brand2:#e8f0f8;
+  --ok:#1e7f4f; --ok-bg:#e6f4ec; --warn:#9a6100; --warn-bg:#fdf3e1; --bad:#b4282d; --bad-bg:#fbe9ea;
+  --info:#3f5d7d; --info-bg:#eaf0f6; --mute:#6b7480; --mute-bg:#f0f2f4;
+  --r:10px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button{font:inherit;cursor:pointer}
+a{color:var(--brand)}
+.top{height:56px;display:flex;align-items:center;gap:14px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-weight:650;letter-spacing:.1px}
+.brand small{display:block;font-weight:400;color:var(--ink2);font-size:12px}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--panel);white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 12px;border-radius:8px;color:var(--ink)}
+.btn:hover{border-color:#c9d1da}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#183f63}
+.btn:disabled{opacity:.55;cursor:wait}
+.reviewer{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.reviewer input{width:130px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px}
+.layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100% - 56px)}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px;overflow:auto}
+.side h4{margin:14px 10px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2)}
+.nav{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;color:var(--ink)}
+.nav:hover{background:var(--line2)}
+.nav.active{background:var(--brand2)}
+.nav .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.nav .t>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nav .s{font-size:12px;color:var(--ink2);margin-top:1px}
+main{padding:22px 28px 60px;overflow:auto;max-width:1240px}
+h1{font-size:21px;margin:0 0 4px}
+h2{font-size:15px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+h2 .count{font-weight:500;color:var(--ink2)}
+.sub{color:var(--ink2)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+.p-ok{background:var(--ok-bg);color:var(--ok)} .p-warn{background:var(--warn-bg);color:var(--warn)}
+.p-bad{background:var(--bad-bg);color:var(--bad)} .p-info{background:var(--info-bg);color:var(--info)}
+.p-mute{background:var(--mute-bg);color:var(--mute)} .p-brand{background:var(--brand2);color:var(--brand)}
+.banner{border-radius:var(--r);padding:14px 16px;margin:16px 0 4px;border:1px solid}
+.banner b{font-size:16px}
+.banner ul{margin:6px 0 0 18px;padding:0}
+.b-ok{background:var(--ok-bg);border-color:#bfe1cd;color:#134e31}
+.b-warn{background:var(--warn-bg);border-color:#f0d9a8;color:#5f3c00}
+.b-bad{background:var(--bad-bg);border-color:#f1c3c5;color:#7a1a1e}
+.meta{font-size:12px;color:var(--ink2);margin-top:8px}
+.meta code{font-family:var(--mono);font-size:11.5px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}
+.kv dt{color:var(--ink2)} .kv dd{margin:0}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.doc .thumb{height:190px;border:1px solid var(--line);border-radius:8px;background:#fafbfc center/contain no-repeat;cursor:zoom-in;margin-bottom:10px}
+.doc .name{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-weight:600;text-align:left;color:var(--ink2);font-size:12px;border-bottom:1px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--line2);padding:6px 8px;vertical-align:top}
+td.mono,.mono{font-family:var(--mono);font-size:12px}
+table.audit{table-layout:fixed}
+td.wrap{overflow-wrap:anywhere;word-break:break-word}
+.card.fit{overflow-x:auto}
+.card.fit td.mono,.card.fit td:first-child,.card.fit th{white-space:nowrap}
+.card.fit td .pill{white-space:nowrap}
+tr.crit td:first-child::after{content:" ●";color:var(--brand);font-size:9px;vertical-align:middle}
+.finding{border-left:4px solid var(--line);margin-bottom:12px}
+.finding.sev-high{border-left-color:var(--bad)} .finding.sev-medium{border-left-color:#d48a00}
+.finding.sev-low{border-left-color:#7c93ab} .finding.sev-info{border-left-color:#b8c4d0}
+.finding .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.finding .title{font-weight:600}
+.finding .detail{margin:8px 0}
+.evidence{background:#fafbfc;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:12.5px}
+.evidence .e{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0}
+.evidence .k{color:var(--ink2)}
+.review{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}
+.review textarea{flex:1 1 100%;min-height:36px;height:36px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;resize:vertical}
+.review .btn{font-size:12.5px;padding:5px 10px}
+.reviewed{margin-top:10px;font-size:12.5px;background:var(--line2);border-radius:8px;padding:8px 10px}
+.checks{columns:2;column-gap:24px;font-size:13px}
+.check{break-inside:avoid;display:flex;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line2)}
+.check .ic{width:18px;flex:none;text-align:center;font-weight:700}
+.ic.pass{color:var(--ok)} .ic.fail{color:var(--bad)} .ic.skip{color:var(--mute)} .ic.info{color:var(--info)}
+.check .d{color:var(--ink2);font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tile .n{font-size:26px;font-weight:650}
+.tile .l{font-size:12px;color:var(--ink2)}
+.tile .n.bad{color:var(--bad)}
+.msg{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line2);border-radius:8px;padding:12px;margin-top:8px}
+.signal{display:flex;gap:8px;align-items:baseline;padding:4px 0}
+.quote{font-style:italic;color:#3a4552}
+.empty{padding:40px;text-align:center;color:var(--ink2)}
+.modal{position:fixed;inset:0;background:rgba(15,23,32,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:30px}
+.modal img{max-width:100%;max-height:100%;background:#fff;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.toast{position:fixed;bottom:20px;right:20px;background:#16202c;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;z-index:30;max-width:420px}
+.legend{font-size:12px;color:var(--ink2);margin-top:8px}
+.hint{font-size:12px;color:var(--ink2)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+<style>
+.ucgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:16px}
+.uc{cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s}
+.uc:hover{border-color:#b9c6d4}
+.uc .num{font-family:var(--mono);color:#1a9bef;font-weight:700}
+.uc .ttl{font-weight:650;font-size:15px}
+.uc .m{font-size:12.5px;color:var(--ink2)}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0 4px}
+.step{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--panel);font-size:12.5px;position:relative}
+.step .h{display:flex;gap:6px;align-items:center;font-weight:600}
+.step .n{font-family:var(--mono);color:var(--ink2);font-size:11px}
+.step .d{color:var(--ink2);font-size:11.5px;margin-top:3px}
+.step.ok{border-color:#bfe1cd;background:var(--ok-bg)} .step.bad{border-color:#f1c3c5;background:var(--bad-bg)}
+.step.warn{border-color:#f0d9a8;background:var(--warn-bg)} .step.idle{opacity:.6}
+.cmp td:nth-child(2){font-family:var(--mono);font-size:12px}
+.arrow{color:var(--ink2);padding:0 4px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.slot{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;background:var(--panel);min-height:210px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center}
+.slot.has{border-style:solid;border-color:#bfd3e6}
+.slot img{max-width:100%;max-height:130px;border:1px solid var(--line);border-radius:6px}
+.slot.drag{border-color:var(--brand);background:var(--brand2)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink2)}
+.form input{padding:7px 9px;border:1px solid var(--line);border-radius:7px;font:inherit;color:var(--ink)}
+.form .src{font-size:11px}
+.cert{border:1px solid #bfe1cd;background:linear-gradient(180deg,#f3fbf6,#fff)}
+.cert .no{font-family:var(--mono);font-size:13px;color:var(--ok);font-weight:700}
+.corr{background:var(--warn-bg);border:1px solid #f0d9a8;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:10px}
+.plan li{margin:3px 0}
+.tag{font-size:11px;color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:var(--mono)}
+details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin:18px 0 8px}
+.ic.warn{color:var(--warn)}
+.doc td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">AI in Insurance Document &amp; Claims Processing<small>Demo · seven use cases · synthetic data only</small></div>
+  <div class="spacer"></div>
+  <span id="modelChip" class="chip"></span>
+  <span id="ocrChip" class="chip"></span>
+  <label class="reviewer">Operator <input id="reviewer" value="operator.1"></label>
+  <button class="btn" id="resetBtn" title="Clear decisions, certificates, uploads and the audit trail">Reset</button>
+  <button class="btn primary" id="runAllBtn">Run sample applications</button>
+</div>
+<div class="layout">
+  <nav class="side" id="side"></nav>
+  <main id="main"><div class="empty">Loading…</div></main>
+</div>
+<div class="modal" id="modal"><img id="modalImg" alt="document page"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reviewer = () => $("#reviewer").value.trim() || "operator.1";
+let state = {apps: [], status: null, draft: {files: {}, names: {}, prefill: null}};
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {headers: {"content-type": "application/json"}, ...opts});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(data.error || `HTTP ${r.status}`); e.data = data; throw e; }
+  return data;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(() => t.style.opacity = 0, 4000); }
+function fmtTime(iso) { if (!iso) return "—"; return new Date(iso).toLocaleString([], {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"}); }
+function fmtDate(iso) { if (!iso) return "—"; const [y,m,d] = String(iso).split("-"); return d ? `${d}.${m}.${y}` : iso; }
+function rel(iso) {
+  if (!iso) return ""; const m = Math.round((new Date(iso) - Date.now()) / 60000);
+  const a = Math.abs(m), s = a < 60 ? `${a} min` : a < 2880 ? `${Math.round(a/60)} h` : `${Math.round(a/1440)} d`;
+  return m >= 0 ? `in ${s}` : `${s} ago`;
+}
+const pill = (txt, cls, title="") => `<span class="pill ${cls}" title="${esc(title)}">${esc(txt)}</span>`;
+
+// ------------------------------------------------------------------ the seven use cases (from the deck)
+const UCS = [
+  {id:"01-02", n:"01 · 02", code:"AIUC-009 · AIUC-010", title:"Documents → Insurance Certificate",
+   sub:"ID, licence and registration in; inconsistencies flagged; certificate out", method:"Document AI · OCR · cross-document rules",
+   kpi:"≥98% accuracy on critical fields · wrong-document precision · false rejection rate", status:"ready"},
+  {id:"03", n:"03", code:"AIUC-011", title:"Duplicate Incident Photos", sub:"Photos reused across claims, even mirrored or cropped",
+   method:"Computer vision · image fingerprinting · risk scoring", kpi:"False fraud alert rate", status:"next",
+   plan:["New claim photo is fingerprinted (perceptual hash on the photo, its mirror and centre crops) and compared with the archive",
+         "Matched pair side by side: keypoint matches drawn between photos, similarity %, edit detected (mirror / crop)",
+         "Signals next to the match: plate read by the vision model, EXIF date present or stripped, vehicle colour",
+         "Prioritised for an expert; the model never decides on fraud"],
+   reuse:"Perceptual hash and archive lookup already run here for scanned documents (registry: “document used in another application”)."},
+  {id:"04", n:"04", code:"AIUC-011", title:"Damage Grouping", sub:"Front, rear and side damage report from incident photos",
+   method:"Object detection · damage localisation · severity", kpi:"Manual review time saved", status:"next",
+   plan:["Batch of incident photos read by a vision model into a fixed schema: side, damaged parts, severity",
+         "Distribution across front / rear / left / right / roof for the whole batch",
+         "Per-vehicle damage report in the style of Carfax / Encar: car outline with the affected sides highlighted",
+         "At 100,000 photos a trained detector replaces the general model; the report stays the same"],
+   reuse:"Same model layer with a fixed JSON schema as the document reader; Claude, a local model or offline mock."},
+  {id:"05", n:"05", code:"ITSM", title:"Knowledge Base Chatbot & AI Agent", sub:"Built on 40,000 ITSM tickets",
+   method:"NLP · Generative AI + RAG · AI agent", kpi:"Self-service resolution rate", status:"next",
+   plan:["Ticket categories with a decision table: Forma 4, contract & vehicle, make/model, power of attorney → automatable; system & integration → IT",
+         "Forma 4 dialogue: the bot asks for the at-fault and injured plates and the date, looks the form up and returns the ZIP",
+         "Answers from the knowledge base with the source ticket, in Azerbaijani or English",
+         "Agent: summarises a long thread for the next engineer, spots recurring incidents"],
+   reuse:"“The model classifies, the table routes” pattern and versioned policy files."},
+  {id:"06", n:"06", code:"AIUC-002", title:"MeetLog Meeting Protocols", sub:"Zoom and Teams meetings to an approved protocol",
+   method:"Speech to text · Generative AI", kpi:"≥60% less protocol preparation time", status:"next",
+   plan:["Upload a Teams / Zoom transcript (.vtt keeps speaker names) or an audio file (local Whisper)",
+         "Draft protocol: participants, discussed, decisions, actions with owner and deadline",
+         "The meeting owner edits and approves before anything is shared; the draft stays a draft until then",
+         "Export to PDF / DOCX, actions to the task system"],
+   reuse:"Draft → human approval → audit trail, as operator verdicts work here."},
+  {id:"07", n:"07", code:"AIUC-004", title:"Legal Act Analysis Assistant", sub:"Similar acts, conflicts and suggested changes",
+   method:"Generative AI + RAG · semantic search", kpi:"≥50% less analysis time", status:"next",
+   plan:["A lawyer pastes a draft act; it is split into clauses",
+         "Clause-level search against earlier acts with similarity scores",
+         "Conflicts found by rule: terms, amounts and deadlines extracted and compared (e.g. 30 vs 15 working days)",
+         "Suggested wording with sources; not a formal legal opinion, the lawyer approves"],
+   reuse:"“Rules decide, the model reads” — numbers are compared by code, not by the model."},
+];
+
+const OUTCOME = {
+  ACCEPTED: ["Accepted · certificate issued", "b-ok", "p-ok"],
+  OPERATOR_REVIEW: ["Routed to operator", "b-warn", "p-warn"],
+};
+const TRUST = {
+  SIGNED: ["Signed PDF", "p-ok", "Digitally signed: the issuer vouches for the content"],
+  TEXT_LAYER: ["Text layer", "p-ok", "Born-digital PDF: every value must literally occur in its text layer"],
+  SCAN: ["Scan / photo", "p-warn", "Image only: values need two agreeing readings, or a self-verifying MRZ"],
+};
+const FSTATUS = {
+  FACT: ["FACT", "p-ok", "MRZ check digits verify the value"],
+  GROUNDED: ["GROUNDED", "p-ok", "Value occurs in the document's text layer"],
+  AGREED: ["AGREED", "p-ok", "Two independent readings agree"],
+  UNVERIFIED: ["UNVERIFIED", "p-warn", "Single reading, or not found in the text layer"],
+  DISAGREED: ["DISAGREED", "p-bad", "Readings differ: an operator decides"],
+  MISSING: ["MISSING", "p-mute", "Not found"],
+};
+const fstatus = s => s ? pill(...FSTATUS[s] || [s, "p-mute"]) : "";
+const SEV = {high: "p-bad", medium: "p-warn", low: "p-info", info: "p-mute"};
+const FIND_STATUS = {PROPOSED: ["Awaiting operator", "p-warn"], CONFIRMED: ["Confirmed", "p-bad"], PARTLY: ["Partly confirmed", "p-warn"],
+  NOT_CONFIRMED: ["False flag", "p-ok"], CALIBRATION: ["Calibration", "p-info"], RESOLVED: ["Closed by rule", "p-mute"]};
+const DOC_LABEL = {id_card: "ID card", driving_licence: "Driving licence", vehicle_registration: "Vehicle registration", unknown: "Unrecognised"};
+const FIELD = {surname:"Surname", given_names:"Given names", document_number:"Document No.", personal_number:"Personal No. (PIN)",
+  date_of_birth:"Date of birth", sex:"Sex", date_of_expiry:"Expiry", nationality:"Nationality", date_of_issue:"Issued",
+  licence_number:"Licence No.", categories:"Categories", certificate_number:"Certificate No.", plate_number:"Plate No.",
+  vin:"VIN", make_model:"Make / model", year:"Year", colour:"Colour", vehicle_category:"Vehicle category",
+  owner_name:"Owner", owner_personal_number:"Owner PIN", policyholder_name:"Policyholder", registration_number:"Registration cert. No.",
+  policyholder:"Policyholder", vehicle:"Vehicle", driver_categories:"Driver categories"};
+const fval = (k, v) => v == null ? "—" : Array.isArray(v) ? v.join(", ") : /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDate(v) :
+  /^\d{2}[A-Z]{2}\d{3}$/.test(v) ? `${v.slice(0,2)}-${v.slice(2,4)}-${v.slice(4)}` : v;
+
+// ------------------------------------------------------------------ sidebar
+function renderSide() {
+  const view = location.hash || "#/home";
+  const nav = (href, title, s, right = "") =>
+    `<button class="nav ${view === href ? "active" : ""}" onclick="location.hash='${href}'"><div class="t"><span>${title}</span>${right}</div>${s ? `<div class="s">${s}</div>` : ""}</button>`;
+  let h = nav("#/home", "Overview", "Seven use cases from the deck");
+  h += `<h4>01 · 02 Documents → Certificate</h4>`;
+  for (const a of state.apps) {
+    const o = OUTCOME[a.outcome];
+    h += nav(`#/app/${a.id}`, `${a.uploaded ? "⬆ " : ""}${esc(a.id)} · ${esc(a.title)}`, esc(a.policyholder),
+             o ? pill(a.certificate ? "Issued" : o[0].split(" ·")[0], a.certificate ? "p-ok" : o[2]) : pill("not run", "p-mute"));
+  }
+  h += nav("#/new", "+ New application", "Upload your own documents");
+  h += `<h4>Next use cases</h4>`;
+  for (const u of UCS.slice(1)) h += nav(`#/uc/${u.id}`, `${u.n} · ${u.title}`, u.code, pill("next", "p-mute"));
+  h += `<h4>Operations</h4>`;
+  h += nav("#/queue", "Operator queue & KPIs", "Findings, verdicts, rule precision");
+  h += nav("#/audit", "Audit trail", "Every run and every decision");
+  $("#side").innerHTML = h;
+}
+
+async function loadStatus() {
+  const s = state.status = await api("/api/status");
+  const m = s.llm;
+  $("#modelChip").innerHTML = `<span class="dot" style="background:${m.provider === "mock" ? "#9aa5b1" : "#1e7f4f"}"></span>Model: ${esc(m.provider === "mock" ? "offline mock" : m.model)}`;
+  $("#modelChip").title = m.endpoint;
+  $("#ocrChip").innerHTML = `<span class="dot" style="background:${s.ocr ? "#1e7f4f" : "#b4282d"}"></span>OCR ${s.ocr ? "on" : "off"}`;
+}
+async function loadApps() { state.apps = (await api("/api/applications")).applications; renderSide(); }
+
+// ------------------------------------------------------------------ overview
+function viewHome() {
+  const card = u => `<div class="card uc" onclick="location.hash='${u.id === "01-02" ? (state.apps[0] ? "#/app/" + state.apps[0].id : "#/new") : "#/uc/" + u.id}'">
+    <div class="row" style="justify-content:space-between"><span class="num">${u.n}</span>${u.status === "ready" ? pill("live demo", "p-ok") : pill("next", "p-mute")}</div>
+    <div class="ttl">${esc(u.title)}</div><div class="m">${esc(u.sub)}</div>
+    <div class="m"><span class="tag">${esc(u.code)}</span> ${esc(u.method)}</div>
+    <div class="m">KPI: ${esc(u.kpi)}</div></div>`;
+  $("#main").innerHTML = `<h1>AI in Insurance Document and Claims Processing</h1>
+    <div class="sub">AI reads and compares; rules decide; a human approves every material outcome. All documents are synthetic specimens.</div>
+    <div class="ucgrid">${UCS.map(card).join("")}</div>
+    <h2>How to show 01 · 02 in five minutes</h2>
+    <div class="card"><ol style="margin:0;padding-left:20px">
+      <li><b>Run sample applications</b> (top right). Application <b>A</b> is accepted and the certificate PDF is issued with no operator.</li>
+      <li><b>B</b>: plate typed with two digits swapped, car owned by the spouse, licence uploaded as a scan. Routed to the operator with 1 mismatch and 1 warning — the consistency table matches slide 10.</li>
+      <li>In B, give each finding a verdict with a comment, then <b>Approve &amp; issue</b>: the certificate uses the plate from the registration, not the typo from the form.</li>
+      <li><b>C</b>: an electricity bill uploaded instead of the ID card, and a category-C truck with a B-only licence. The certificate cannot be issued until the applicant re-uploads; the model never rejects on its own.</li>
+      <li><b>+ New application</b>: upload three documents, the form fills itself (UC1), then the same checks run (UC2).</li>
+      <li><b>Operator queue</b>: verdicts turn into rule precision and the false-flag rate — the AIUC-010 KPIs.</li></ol></div>`;
+}
+
+// ------------------------------------------------------------------ placeholder use cases
+function viewUC(id) {
+  const u = UCS.find(x => x.id === id);
+  if (!u) return viewHome();
+  $("#main").innerHTML = `<div class="row"><span class="tag">${esc(u.code)}</span>${pill("next in the build", "p-mute")}</div>
+    <h1 style="margin-top:8px">${u.n} · ${esc(u.title)}</h1><div class="sub">${esc(u.sub)}</div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><b>What the demo will show</b><ol class="plan">${u.plan.map(p => `<li>${esc(p)}</li>`).join("")}</ol></div>
+      <div class="card"><b>Method</b><div class="sub" style="margin:4px 0 12px">${esc(u.method)}</div>
+        <b>Key KPI</b><div class="sub" style="margin:4px 0 12px">${esc(u.kpi)}</div>
+        <b>Already in this demo</b><div class="sub" style="margin-top:4px">${esc(u.reuse)}</div></div>
+    </div>`;
+}
+
+// ------------------------------------------------------------------ application (01 · 02)
+const STEPS = [
+  ["Secure upload", "Signature and active-content check", c => c.filter(x => x.rule_id === "R-UP-01")],
+  ["Classification", "Requested ↔ uploaded type", c => c.filter(x => x.rule_id === "R-DOC-01")],
+  ["OCR & extraction", "Fields with a reason to trust", c => c.filter(x => ["R-EXT-01", "R-DOC-02", "R-ID-01", "R-ID-02"].includes(x.rule_id))],
+  ["Rule comparison", "Dates, categories, form ↔ documents", c => c.filter(x => /^R-(X|LIC|FORM|VEH|FMT|ID-03|INT)/.test(x.rule_id))],
+];
+function stepState(lines) {
+  if (lines.some(l => l.result === "fail")) return "bad";
+  if (lines.some(l => l.result === "warn")) return "warn";
+  return lines.some(l => l.result === "pass") ? "ok" : "idle";
+}
+function flow(p, findings, cert) {
+  const c = p.checks;
+  const pending = findings.filter(f => f.status === "PROPOSED" && f.severity !== "info").length;
+  let html = STEPS.map(([t, d, sel], i) => {
+    const lines = sel(c), st = stepState(lines), n = lines.filter(l => l.result === "fail" || l.result === "warn").length;
+    return `<div class="step ${st}"><div class="h"><span class="n">0${i + 1}</span>${t}</div><div class="d">${n ? `${n} flag${n > 1 ? "s" : ""}` : d}</div></div>`;
+  }).join("");
+  const accepted = p.decision.outcome === "ACCEPTED";
+  html += `<div class="step ${accepted ? "idle" : pending ? "warn" : "ok"}"><div class="h"><span class="n">05</span>Operator</div><div class="d">${accepted ? "not needed" : pending ? `${pending} awaiting verdict` : "all findings reviewed"}</div></div>`;
+  const issued = cert && cert.certificate;
+  html += `<div class="step ${issued ? "ok" : cert && !cert.ready && !pending ? "bad" : "idle"}"><div class="h"><span class="n">06</span>Certificate</div><div class="d">${issued ? esc(issued.number) : cert && !cert.ready && !pending ? "blocked" : "waiting"}</div></div>`;
+  return `<div class="flow">${html}</div>`;
+}
+
+function docCard(cid, d, requested) {
+  const ok = d.doc_type === d.slot;
+  const fields = Object.entries(d.fields || {});
+  const tr = TRUST[d.trust] || [d.trust, "p-mute", ""];
+  const mrz = d.mrz ? (d.mrz.valid ? pill("MRZ ✓ check digits", "p-ok") : d.mrz.found ? pill("MRZ check digits failed", "p-bad") : pill("no MRZ read", "p-warn")) : "";
+  return `<div class="card doc">
+    <div class="thumb" style="background-image:url('/api/applications/${cid}/doc/${encodeURIComponent(d.name)}/preview.png')" onclick="zoom('/api/applications/${cid}/doc/${encodeURIComponent(d.name)}/preview.png')"></div>
+    <div class="row" style="justify-content:space-between"><span class="name">${esc(requested)}</span><a class="hint" href="/api/applications/${cid}/doc/${encodeURIComponent(d.name)}" target="_blank">${esc(d.name)}</a></div>
+    <div class="row" style="margin:6px 0 8px;gap:6px">${ok ? pill("✓ " + DOC_LABEL[d.doc_type], "p-ok", "Classified as the requested type") : pill("✗ recognised as " + (DOC_LABEL[d.doc_type] || d.doc_type), "p-bad")}
+      ${pill(tr[0], tr[1], tr[2])} ${mrz} ${d.safety && d.safety.length ? pill("unsafe file", "p-bad") : ""}</div>
+    ${fields.length ? `<table><tbody>${fields.map(([k, f]) => `<tr class="${f.critical ? "crit" : ""}"><td>${FIELD[k] || k}</td><td class="mono">${esc(fval(k, f.value))}</td><td>${fstatus(f.status)}</td></tr>`).join("")}</tbody></table>`
+      : `<div class="hint">${ok ? "No fields read" : "Nothing extracted: the system does not guess fields from a document it did not ask for."}</div>`}
+  </div>`;
+}
+
+function consistency(checks) {
+  const rows = checks.filter(c => c.compared && /^R-(DOC-01|ID-03|X|LIC|FORM|VEH)/.test(c.rule_id));
+  if (!rows.length) return "";
+  const res = c => c.result === "pass" ? pill(/R-(ID-03|LIC-01)/.test(c.rule_id) ? "Valid" : "Match", "p-ok")
+    : c.result === "warn" ? pill("Review", "p-warn") : c.result === "info" ? pill("Variant", "p-info") : pill("Mismatch", "p-bad");
+  return `<h2>Cross-document consistency</h2><div class="card fit"><table class="cmp"><thead><tr><th>Check</th><th>Compared</th><th>Result</th></tr></thead><tbody>
+    ${rows.map(c => `<tr><td>${esc(c.title)}</td><td>${esc(fval("x", c.compared[0]))}<span class="arrow">↔</span>${esc(fval("x", c.compared[1]))}</td><td>${res(c)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function evidence(ev) {
+  return `<div class="evidence">${(ev || []).map(e => `<div class="e">${Object.entries(e).filter(([, v]) => v != null && v !== "").map(([k, v]) =>
+    `<span><span class="k">${esc(k)}:</span> <span class="mono">${esc(typeof v === "object" ? JSON.stringify(v) : v)}</span></span>`).join(" · ")}</div>`).join("")}</div>`;
+}
+function findingCard(f) {
+  const st = FIND_STATUS[f.status] || [f.status, "p-mute"];
+  const open = f.status === "PROPOSED";
+  return `<div class="card finding sev-${f.severity}" id="f${f.id}">
+    <div class="hd">${pill(f.severity, SEV[f.severity])}<span class="title">${esc(f.title)}</span><span class="tag">${esc(f.rule_id)}</span>
+      ${pill(st[0], st[1])}<span class="hint">owner ${esc(f.owner)}${open ? ` · due ${rel(f.due_at)}` : ""}${f.overdue ? " · overdue" : ""}</span></div>
+    <div class="detail">${esc(f.detail)}</div>${evidence(f.evidence)}
+    ${open && f.severity !== "info" ? `<div class="review"><textarea placeholder="What did you check? (required)"></textarea>
+      <button class="btn" onclick="verdict(${f.id},'confirmed')" title="The issue is real">Confirmed</button>
+      <button class="btn" onclick="verdict(${f.id},'partly')">Partly</button>
+      <button class="btn" onclick="verdict(${f.id},'not_confirmed')" title="The rule was wrong here">False flag</button>
+      <button class="btn" onclick="verdict(${f.id},'calibration')" title="Correct but too strict: tune the rule">Calibration</button></div>`
+      : f.reviewed_by ? `<div class="reviewed"><b>${esc(f.reviewed_by)}</b> · ${fmtTime(f.reviewed_at)} — ${esc(f.review_comment)}</div>`
+      : f.closed_by === "rule" ? `<div class="reviewed">${esc(f.resolution)}</div>` : ""}
+  </div>`;
+}
+
+function certPanel(cid, r) {
+  if (!r) return "";
+  const vals = Object.entries(r.values).map(([k, v]) => `<tr><td>${FIELD[k] || k}</td><td class="mono">${esc(fval(k, v.value))}</td><td>${fstatus(v.status)}</td><td class="hint">${esc(DOC_LABEL[v.source] || v.source)}</td></tr>`).join("");
+  const corr = (r.certificate ? r.certificate.corrections : r.corrections) || [];
+  const corrHtml = corr.length ? `<div class="corr">${corr.map(c => `Form said <b class="mono">${esc(c.form)}</b> → certificate uses <b class="mono">${esc(c.certificate)}</b> from the ${esc(DOC_LABEL[c.source] || c.source)}`).join("<br>")}</div>` : "";
+  if (r.certificate) {
+    const c = r.certificate;
+    return `<h2>Insurance certificate</h2><div class="card cert"><div class="row" style="justify-content:space-between">
+      <div><div class="no">No. ${esc(c.number)}</div><div class="hint">${c.mode === "automatic" ? "Issued automatically: every check passed" : `Approved by ${esc(c.issued_by)}: ${esc(c.comment)}`} · ${fmtTime(c.issued_at)}</div></div>
+      <a class="btn primary" href="/api/certificates/${encodeURIComponent(c.file)}" target="_blank">Open PDF</a></div>
+      <table style="margin-top:10px"><tbody>${vals}<tr><td>Period</td><td class="mono">${fmtDate(c.period[0])} – ${fmtDate(c.period[1])}</td><td></td><td></td></tr></tbody></table>${corrHtml}</div>`;
+  }
+  return `<h2>Insurance certificate ${r.ready ? pill("ready to issue", "p-ok") : pill("not yet", "p-mute")}</h2><div class="card">
+    ${r.reasons.length ? `<div class="hint" style="margin-bottom:8px">${r.reasons.map(x => "• " + esc(x)).join("<br>")}</div>` : ""}
+    <table><thead><tr><th>Field</th><th>Value</th><th>Status</th><th>Source</th></tr></thead><tbody>${vals}
+      <tr><td>Period</td><td class="mono">${fmtDate(r.period[0])} – ${fmtDate(r.period[1])}</td><td></td><td class="hint">policy start + 12 months</td></tr></tbody></table>${corrHtml}
+    <div class="review"><textarea id="certComment" placeholder="Operator comment: what was checked before issuing (required)"></textarea>
+      <button class="btn primary" ${r.ready ? "" : "disabled"} onclick="issue('${cid}')">Approve &amp; issue certificate</button></div></div>`;
+}
+
+async function viewApp(cid) {
+  const data = await api(`/api/applications/${cid}`);
+  const app = data.application, c = data.case;
+  const head = `<div class="row" style="justify-content:space-between"><div><h1>${esc(cid)} · ${esc(app.title)}</h1>
+      <div class="sub">${esc(app.story || "")}</div></div>
+      <button class="btn primary" id="runBtn" onclick="runApp('${cid}')">${c ? "Re-run checks" : "Run checks"}</button></div>
+    <div class="grid2" style="margin-top:14px"><div class="card"><b>Application form</b> <span class="hint">· typed by the applicant</span>
+      <dl class="kv" style="margin-top:8px">${Object.entries(app.form).map(([k, v]) => `<dt>${FIELD[k] || k}</dt><dd class="mono">${esc(fval(k, v))}</dd>`).join("")}
+      <dt>Policy start</dt><dd class="mono">${fmtDate(app.policy_start)}</dd></dl></div>
+      <div class="card"><b>Requested documents</b><dl class="kv" style="margin-top:8px">${Object.entries(app.documents).map(([k, v]) => `<dt>${DOC_LABEL[k]}</dt><dd><a href="/api/applications/${cid}/doc/${encodeURIComponent(v)}" target="_blank">${esc(v)}</a></dd>`).join("")}</dl>
+      <div class="hint" style="margin-top:8px">Submitted ${fmtDate(app.submitted_at)}</div></div></div>`;
+  if (!c) { $("#main").innerHTML = head + `<div class="empty">Not checked yet. Press <b>Run checks</b>.</div>`; return; }
+  const p = c.payload, d = p.decision, o = OUTCOME[d.outcome];
+  const banner = `<div class="banner ${o[1]}"><b>${d.outcome === "OPERATOR_REVIEW" ? `Routed to ${esc(d.queue).toLowerCase()} queue: ${d.reasons.join(", ")}` : o[0]}</b>
+    <div style="margin-top:4px">${d.outcome === "OPERATOR_REVIEW" ? "The model never rejects a file on its own: an operator reviews every flag." : esc(d.reasons[0])}</div></div>`;
+  const labels = {id_card: "ID card", driving_licence: "Driving licence", vehicle_registration: "Vehicle registration"};
+  const fnd = data.findings.filter(f => f.status !== "RESOLVED");
+  const calls = p.llm_calls || [];
+  $("#main").innerHTML = head + banner + flow(p, data.findings, data.certificate)
+    + `<h2>Documents <span class="count">${p.documents.length}</span></h2><div class="docs">${p.documents.map(x => docCard(cid, x, labels[x.slot])).join("")}</div>`
+    + consistency(p.checks)
+    + (fnd.length ? `<h2>Findings for the operator <span class="count">${fnd.length}</span></h2>${fnd.map(findingCard).join("")}` : "")
+    + certPanel(cid, data.certificate)
+    + `<details><summary>All ${p.checks.length} checks</summary><div class="card"><div class="checks">${p.checks.map(k => `<div class="check"><span class="ic ${k.result}">${{pass: "✓", fail: "✗", skip: "–", info: "i", warn: "!"}[k.result]}</span><div><div>${esc(k.title)} <span class="tag">${esc(k.rule_id)}</span></div><div class="d">${esc(k.detail)}</div></div></div>`).join("")}</div></div></details>`
+    + `<details><summary>Model calls and versions</summary><div class="card"><div class="meta">Policy <code>${esc(p.versions.policy)}</code> · analyzer <code>${esc(p.versions.analyzer)}</code> · model <code>${esc(p.versions.model)}</code> · ${p.duration_ms} ms · run ${c.runs}</div>
+       ${calls.length ? `<table style="margin-top:8px"><thead><tr><th>Task</th><th>Model</th><th>Latency</th><th>Tokens in / out</th></tr></thead><tbody>${calls.map(x => `<tr><td class="mono">${esc(x.task)}</td><td>${esc(x.model)}</td><td>${x.latency_ms} ms</td><td>${x.input_tokens ?? "—"} / ${x.output_tokens ?? "—"}</td></tr>`).join("")}</tbody></table>` : `<div class="hint">No new model calls: results were cached from the previous read.</div>`}</div></details>`;
+}
+
+async function runApp(cid) {
+  const b = $("#runBtn"); b.disabled = true; b.innerHTML = `<span class="spin"></span> Checking…`;
+  try { await api(`/api/applications/${cid}/run?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); await loadApps(); await viewApp(cid); }
+  catch (e) { toast(e.message); b.disabled = false; b.textContent = "Run checks"; }
+}
+async function verdict(fid, v) {
+  const comment = document.querySelector(`#f${fid} textarea`).value;
+  try { await api(`/api/findings/${fid}/review`, {method: "POST", body: JSON.stringify({verdict: v, comment, reviewer: reviewer()})}); route(); }
+  catch (e) { toast(e.message); }
+}
+async function issue(cid) {
+  try { const c = await api(`/api/applications/${cid}/certificate`, {method: "POST", body: JSON.stringify({comment: $("#certComment").value, reviewer: reviewer()})});
+        toast(`Certificate ${c.number} issued`); await loadApps(); await viewApp(cid); }
+  catch (e) { toast(e.data && e.data.reasons ? e.data.reasons.join("; ") : e.message); }
+}
+function zoom(src) { $("#modalImg").src = src; $("#modal").style.display = "flex"; }
+$("#modal").onclick = () => $("#modal").style.display = "none";
+
+// ------------------------------------------------------------------ new application (upload)
+const SLOTS = [["id_card", "ID card"], ["driving_licence", "Driving licence"], ["vehicle_registration", "Vehicle registration certificate"]];
+function viewNew() {
+  const dr = state.draft;
+  const uploadsOn = !state.status || state.status.uploads;
+  const slot = ([k, label]) => `<div class="slot ${dr.files[k] ? "has" : ""}" id="slot-${k}" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="dropFile(event,'${k}')">
+    <b>${label}</b>
+    ${dr.files[k] ? `<img src="/api/staged/${encodeURIComponent(dr.files[k])}/preview.png" alt=""><div class="hint">${esc(dr.names[k])}</div>` : `<div class="hint">PDF, JPG or PNG · drop here</div>`}
+    <label class="btn">${dr.files[k] ? "Replace" : "Choose file"}<input type="file" accept=".pdf,.jpg,.jpeg,.png" hidden onchange="pickFile(this.files[0],'${k}')"></label></div>`;
+  const pf = dr.prefill;
+  const start = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
+  const formHtml = !pf ? "" : `<h2>Form filled from the documents</h2>
+    <div class="sub" style="margin-bottom:10px">The applicant only confirms. Every value shows why it can be trusted; edit any field to see the checks catch a typo.</div>
+    <div class="row" style="margin-bottom:12px;gap:6px">${pf.documents.map(d => `${esc(d.requested)}: ${d.doc_type === d.slot ? pill("✓ " + d.recognised, "p-ok") : pill("✗ got " + (d.recognised || "an unrecognised document"), "p-bad")}`).join(" &nbsp; ")}</div>
+    <div class="card"><div class="form">${Object.entries(pf.form).map(([k, v]) => `<label>${FIELD[k]} <span class="src">${v ? fstatus(v.status) + " from " + esc(DOC_LABEL[v.source]) : pill("not found", "p-mute")}</span>
+      <input id="ff-${k}" value="${esc(v ? fval(k, v.value) : "")}"></label>`).join("")}
+      <label>Policy start <span class="src">chosen by the applicant</span><input id="ff-policy_start" type="date" value="${start}"></label></div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="submitBtn" onclick="submitNew()">Submit application</button><span class="hint">Runs the same checks as the sample applications.</span></div></div>`;
+  $("#main").innerHTML = `<h1>New application</h1>
+    <div class="sub">Upload three documents. Use synthetic or test documents only — never real customer documents in a demo.
+      Sample files to try: ${["A", "B", "C"].map(c => `<a href="#/app/${c}">application ${c}</a>`).join(", ")} (open a document link there and download it).</div>
+    ${uploadsOn ? "" : `<div class="banner b-warn">Uploads are disabled on this deployment.</div>`}
+    <div class="slots" style="margin-top:16px">${SLOTS.map(slot).join("")}</div>
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="readBtn" onclick="readDocs()" ${Object.keys(dr.files).length ? "" : "disabled"}>Read documents</button>
+      <button class="btn" onclick="state.draft={files:{},names:{},prefill:null};viewNew()">Clear</button></div>${formHtml}`;
+}
+function dropFile(e, k) { e.preventDefault(); e.currentTarget.classList.remove("drag"); if (e.dataTransfer.files[0]) pickFile(e.dataTransfer.files[0], k); }
+async function pickFile(file, k) {
+  if (!file) return;
+  try {
+    const r = await fetch(`/api/upload?filename=${encodeURIComponent(file.name)}`, {method: "POST", body: file});
+    const data = await r.json(); if (!r.ok) throw new Error(data.error);
+    state.draft.files[k] = data.token; state.draft.names[k] = data.name; state.draft.prefill = null; viewNew();
+  } catch (e) { toast(e.message); }
+}
+async function readDocs() {
+  const b = $("#readBtn"); b.disabled = true; b.innerHTML = `<span class="spin"></span> Reading…`;
+  try { state.draft.prefill = await api("/api/prefill", {method: "POST", body: JSON.stringify({files: state.draft.files})}); viewNew(); }
+  catch (e) { toast(e.message); b.disabled = false; b.textContent = "Read documents"; }
+}
+async function submitNew() {
+  const form = {}; for (const k of Object.keys(state.draft.prefill.form)) form[k] = $(`#ff-${k}`).value;
+  const b = $("#submitBtn"); b.disabled = true; b.innerHTML = `<span class="spin"></span> Checking…`;
+  try {
+    const r = await api("/api/applications/new", {method: "POST", body: JSON.stringify({files: state.draft.files, form,
+      policy_start: $("#ff-policy_start").value, reviewer: reviewer()})});
+    state.draft = {files: {}, names: {}, prefill: null}; await loadApps(); location.hash = `#/app/${r.case_id}`;
+  } catch (e) { toast(e.message); b.disabled = false; b.textContent = "Submit application"; }
+}
+
+// ------------------------------------------------------------------ operator queue and audit
+async function viewQueue() {
+  const r = await api("/api/registry"), s = r.summary;
+  const tile = (n, l, bad) => `<div class="card tile"><div class="n ${bad && n ? "bad" : ""}">${n}</div><div class="l">${l}</div></div>`;
+  const q = r.rule_quality;
+  const judged = q.reduce((a, x) => a + x.confirmed + x.partly + x.not_confirmed + x.calibration, 0);
+  const falseFlags = q.reduce((a, x) => a + x.not_confirmed, 0);
+  const wrongDoc = q.find(x => x.rule_id === "R-DOC-01");
+  $("#main").innerHTML = `<h1>Operator queue &amp; KPIs</h1><div class="sub">One row per cause. Owners and deadlines come from the policy file; verdicts feed rule precision.</div>
+    <div class="tiles" style="margin-top:14px">${tile(s.open, "Open findings")}${tile(s.proposed, "Awaiting verdict")}${tile(s.overdue, "Overdue", true)}${tile(s.reviewed, "Reviewed by operator")}${tile(s.closed_by_rule, "Closed by re-run")}</div>
+    <h2>AIUC-010 KPIs from operator verdicts</h2><div class="grid3">
+      ${tile(wrongDoc && wrongDoc.precision != null ? Math.round(wrongDoc.precision * 100) + "%" : "—", "Wrong-document precision (R-DOC-01)")}
+      ${tile(judged ? Math.round(falseFlags / judged * 100) + "%" : "—", "False flag rate (would-be false rejections)")}
+      ${tile(judged, "Findings judged by operators")}</div>
+    <h2>Precision per rule</h2><div class="card fit"><table><thead><tr><th>Rule</th><th>Title</th><th>Flags</th><th>Confirmed</th><th>Partly</th><th>False flag</th><th>Calibration</th><th>Pending</th><th>Precision</th></tr></thead><tbody>
+      ${q.map(x => `<tr><td class="mono">${esc(x.rule_id)}</td><td>${esc(x.title)}</td><td>${x.n}</td><td>${x.confirmed}</td><td>${x.partly}</td><td>${x.not_confirmed}</td><td>${x.calibration}</td><td>${x.pending}</td><td>${x.precision == null ? "—" : Math.round(x.precision * 100) + "%"}</td></tr>`).join("") || `<tr><td colspan="9" class="hint">No findings yet</td></tr>`}</tbody></table></div>
+    <h2>All findings</h2><div class="card fit"><table><thead><tr><th>Application</th><th>Severity</th><th>Finding</th><th>Owner</th><th>Status</th><th>Due</th></tr></thead><tbody>
+      ${r.findings.map(f => `<tr><td><a href="#/app/${esc(f.case_id)}">${esc(f.case_id)}</a></td><td>${pill(f.severity, SEV[f.severity])}</td><td>${esc(f.title)}<div class="hint">${esc(f.detail)}</div></td><td>${esc(f.owner)}</td><td>${pill(...(FIND_STATUS[f.status] || [f.status, "p-mute"]))}</td><td>${f.status === "PROPOSED" ? rel(f.due_at) : "—"}</td></tr>`).join("") || `<tr><td colspan="6" class="hint">No findings yet</td></tr>`}</tbody></table></div>`;
+}
+async function viewAudit() {
+  const rows = await api("/api/audit");
+  $("#main").innerHTML = `<h1>Audit trail</h1><div class="sub">Every run with policy, analyzer and model versions; every verdict and certificate — who, when and why.</div>
+    <div class="card fit" style="margin-top:14px"><table class="audit"><colgroup><col style="width:120px"><col style="width:70px"><col style="width:120px"><col style="width:200px"><col></colgroup>
+    <thead><tr><th>When</th><th>Case</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody>
+    ${rows.map(a => `<tr><td>${fmtTime(a.ts)}</td><td>${esc(a.case_id || "")}</td><td>${esc(a.actor)}</td><td class="mono">${esc(a.action)}</td><td class="mono wrap">${esc(JSON.stringify(a.detail))}</td></tr>`).join("") || `<tr><td colspan="5" class="hint">Empty</td></tr>`}</tbody></table></div>`;
+}
+
+// ------------------------------------------------------------------ router
+async function route() {
+  renderSide();
+  const h = location.hash || "#/home";
+  try {
+    if (h.startsWith("#/app/")) await viewApp(decodeURIComponent(h.slice(6)));
+    else if (h === "#/new") viewNew();
+    else if (h.startsWith("#/uc/")) viewUC(h.slice(5));
+    else if (h === "#/queue") await viewQueue();
+    else if (h === "#/audit") await viewAudit();
+    else viewHome();
+  } catch (e) { $("#main").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+window.addEventListener("hashchange", route);
+$("#runAllBtn").onclick = async () => {
+  const b = $("#runAllBtn"); b.disabled = true; b.innerHTML = `<span class="spin"></span> Running…`;
+  try { const r = await api(`/api/run-all?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); if (r.errors.length) toast(r.errors.join("; ")); await loadApps(); await route(); }
+  catch (e) { toast(e.message); }
+  b.disabled = false; b.textContent = "Run sample applications";
+};
+$("#resetBtn").onclick = async () => {
+  if (!confirm("Clear decisions, certificates, uploaded applications and the audit trail?")) return;
+  await api("/api/reset", {method: "POST"}); state.draft = {files: {}, names: {}, prefill: null}; await loadApps(); location.hash = "#/home"; route();
+};
+(async () => { await loadStatus().catch(e => toast(e.message)); await loadApps().catch(e => toast(e.message)); route(); })();
+</script>
+</body>
+</html>
