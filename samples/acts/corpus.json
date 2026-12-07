@@ -1,0 +1,48 @@
+[
+  {"id": "D-12", "type": "Decision", "number": "12", "year": 2024, "date": "2024-03-15", "title": "On the claims settlement procedure",
+   "topic": "Claims settlement", "status": "in force",
+   "clauses": [
+     {"no": "4.1", "text": "Compensation shall be paid within 15 working days after all required documents are received."},
+     {"no": "4.2", "text": "Where the claim amount is up to AZN 2,000, the insurer may settle the claim on the basis of a joint accident report without an expert assessment."},
+     {"no": "4.3", "text": "The insurer shall notify the claimant of a refusal in writing within 10 working days, stating the grounds."},
+     {"no": "5.1", "text": "Photos of the damaged vehicle shall be taken by the insurer's expert or uploaded by the claimant through the Bureau portal."},
+     {"no": "5.2", "text": "Repair at an authorised service station is the default form of compensation for vehicles under 3 years old."}]},
+  {"id": "BR-08", "type": "Board Resolution", "number": "08", "year": 2023, "date": "2023-06-20", "title": "On payment terms between insurers",
+   "topic": "Payment terms", "status": "in force",
+   "clauses": [
+     {"no": "2.1", "text": "Settlement between insurers under the direct claims settlement scheme shall be made within 20 working days of the payment request."},
+     {"no": "2.2", "text": "Late payment shall bear a penalty of 0.1% of the unpaid amount per day."},
+     {"no": "2.3", "text": "Compensation and settlement payments shall be made in AZN by bank transfer only."}]},
+  {"id": "CL-05", "type": "Internal Rule", "number": "CL-05", "year": 2022, "date": "2022-09-01", "title": "Document intake for claims",
+   "topic": "Document intake", "status": "in force",
+   "clauses": [
+     {"no": "1.1", "text": "A claim is registered when the claimant submits the claim form, the ID card, the driving licence and the vehicle registration certificate."},
+     {"no": "1.2", "text": "Missing documents shall be requested from the claimant within 3 working days of registration."},
+     {"no": "1.3", "text": "Documents may be submitted on paper at a branch or electronically through the Bureau portal."},
+     {"no": "1.4", "text": "Scanned copies of documents shall have a resolution of at least 300 dpi."}]},
+  {"id": "D-07", "type": "Decision", "number": "7", "year": 2021, "date": "2021-02-10", "title": "On the claims settlement procedure",
+   "topic": "Claims settlement", "status": "repealed", "repealed_by": "D-12",
+   "clauses": [
+     {"no": "3.1", "text": "Compensation shall be paid within 30 calendar days after all documents are received."},
+     {"no": "3.2", "text": "Claims up to AZN 1,000 may be settled on the basis of a joint accident report."}]},
+  {"id": "BR-11", "type": "Board Resolution", "number": "11", "year": 2024, "date": "2024-11-05", "title": "On insurance agent commission",
+   "topic": "Agent commission", "status": "in force",
+   "clauses": [
+     {"no": "1.1", "text": "Commission paid to insurance agents for compulsory motor insurance contracts shall not exceed 10% of the premium."},
+     {"no": "1.2", "text": "Commission shall be paid monthly, no later than the 15th day of the following month."}]},
+  {"id": "IT-02", "type": "Internal Rule", "number": "IT-02", "year": 2023, "date": "2023-04-03", "title": "Information security",
+   "topic": "Information security", "status": "in force",
+   "clauses": [
+     {"no": "2.1", "text": "Personal data of claimants and policyholders shall be stored only in systems located in the Republic."},
+     {"no": "2.2", "text": "Access to claim files shall be logged, and the access log shall be reviewed every 6 months."}]},
+  {"id": "HR-04", "type": "Internal Rule", "number": "HR-04", "year": 2022, "date": "2022-01-10", "title": "Annual leave",
+   "topic": "Human resources", "status": "in force",
+   "clauses": [
+     {"no": "1.1", "text": "Employees are entitled to 21 calendar days of annual paid leave."},
+     {"no": "1.2", "text": "Leave requests shall be submitted to the line manager 14 days in advance."}]},
+  {"id": "D-19", "type": "Decision", "number": "19", "year": 2025, "date": "2025-05-12", "title": "On complaints handling",
+   "topic": "Complaints", "status": "in force",
+   "clauses": [
+     {"no": "2.1", "text": "Complaints shall be acknowledged within 3 working days and answered within 15 working days."},
+     {"no": "2.2", "text": "Where a complaint concerns a refused claim, the answer shall state the right to appeal to the Bureau's Ombudsman."}]}
+]

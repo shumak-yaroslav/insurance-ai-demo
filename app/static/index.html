@@ -180,6 +180,23 @@ table.acts .flag{margin-left:0}
 .dupgrid{display:grid;grid-template-columns:260px 1fr;gap:14px;margin-top:14px;align-items:start}
 img.pair{width:100%;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
 
+.legalgrid{display:grid;grid-template-columns:7fr 5fr;gap:14px;margin-top:14px;align-items:start}
+.clauses{margin-top:10px}
+.clause{display:flex;gap:10px;align-items:baseline;padding:6px 8px;border-radius:8px;font-size:13px;cursor:pointer}
+.clause:hover{background:var(--line2)} .clause.on{background:#fff6d6}
+.clause .no{color:var(--ink2);flex:none;width:28px}
+.clause>span:nth-child(2){flex:1}
+.clause.conflict{background:var(--bad-bg)} .clause.conflict.on{background:#fff6d6}
+.bubble{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:13.5px}
+.bubble.me{background:var(--brand);color:#fff;margin-left:20%}
+.bubble.ai{background:var(--panel);border:1px solid var(--line)}
+.bubble .av{width:24px;height:24px;border-radius:50%;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.sugg{border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:8px;padding:8px 10px;margin-top:8px}
+.dtext{margin:6px 0;padding:6px 8px;background:#fafbfc;border-radius:6px}
+del{background:var(--bad-bg);color:var(--bad)} ins{background:var(--ok-bg);color:var(--ok);text-decoration:none;font-weight:600}
+.simact{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.simact .score{font-family:var(--mono);font-weight:700;color:#1a9bef}
+.simact.rep{opacity:.7}
 </style>
 </head>
 <body>
@@ -255,7 +272,7 @@ const UCS = [
          "Export to PDF / DOCX, actions to the task system"],
    reuse:"Draft → human approval → audit trail, as operator verdicts work here."},
   {id:"07", n:"07", code:"AIUC-004", title:"Legal Act Analysis Assistant", sub:"Similar acts, conflicts and suggested changes",
-   method:"Generative AI + RAG · semantic search", kpi:"≥50% less analysis time", status:"next",
+   method:"Generative AI + RAG · semantic search", kpi:"≥50% less analysis time", status:"ready", href:"#/legal",
    plan:["A lawyer pastes a draft act; it is split into clauses",
          "Clause-level search against earlier acts with similarity scores",
          "Conflicts found by rule: terms, amounts and deadlines extracted and compared (e.g. 30 vs 15 working days)",
@@ -312,6 +329,8 @@ function renderSide() {
   h += nav("#/damage", "04 · Damage grouping", "Batch report: side, parts, severity");
   h += `<h4>06 MeetLog</h4>`;
   h += nav("#/meet", "Meeting → protocol", "Teams / Zoom transcript, owner approval", "", view.startsWith("#/meet"));
+  h += `<h4>07 Legal acts</h4>`;
+  h += nav("#/legal", "Draft act analysis", "Similar acts, conflicts, suggested wording", "", view.startsWith("#/legal"));
   h += `<h4>Next use cases</h4>`;
   for (const u of UCS.slice(1).filter(u => u.status !== "ready")) h += nav(`#/uc/${u.id}`, `${u.n} · ${u.title}`, u.code, pill("next", "p-mute"));
   h += `<h4>Operations</h4>`;
@@ -353,6 +372,12 @@ function viewHome() {
       <li><b>03 · Duplicate photos</b> → <b>CLM-2026-5501</b> → <b>Check against archive</b>: a mirrored and cropped photo from another car's 2024 claim, keypoints joined on the pair, plate on the form differs, EXIF stripped.</li>
       <li><b>CLM-2026-5503</b>: same colour and side as an archived photo, but a different car — no match. This is the false-alert KPI.</li>
       <li>Give the finding a verdict; it lands in the <b>Operator queue</b> with rule precision.</li></ol></div>
+    <h2>How to show 07 in three minutes</h2>
+    <div class="card"><ol style="margin:0;padding-left:20px">
+      <li><b>07 · Draft act analysis</b> → <b>Draft Decision No. 47</b> → <b>Analyse draft</b>: two similar acts in force and one repealed; clause 3.2 says 30 working days, Decision No. 12 §4.1 says 15 — the case from slide 25.</li>
+      <li>Click a clause to see its matches; 4.2 is a new provision with no precedent.</li>
+      <li>Accept a suggestion with <b>Confirmed</b>, reject another with <b>False flag</b>: the revised draft shows only accepted changes, each with its source.</li>
+      <li><b>Draft Internal Rule CM-03</b>: commission above the 10% cap; complaints answered in 30 calendar days against 15 working days.</li></ol></div>
     <h2>How to show 06 · MeetLog in three minutes</h2>
     <div class="card"><ol style="margin:0;padding-left:20px">
       <li><b>Document AI Pilot Steering</b> → <b>Draft protocol</b>: the protocol from slide 23 appears next to the transcript; hover <span class="mono">▸ 00:12:05</span> to see where a decision came from.</li>
@@ -578,7 +603,7 @@ async function viewQueue() {
     <h2>Precision per rule</h2><div class="card fit"><table><thead><tr><th>Rule</th><th>Title</th><th>Flags</th><th>Confirmed</th><th>Partly</th><th>False flag</th><th>Calibration</th><th>Pending</th><th>Precision</th></tr></thead><tbody>
       ${q.map(x => `<tr><td class="mono">${esc(x.rule_id)}</td><td>${esc(x.title)}</td><td>${x.n}</td><td>${x.confirmed}</td><td>${x.partly}</td><td>${x.not_confirmed}</td><td>${x.calibration}</td><td>${x.pending}</td><td>${x.precision == null ? "—" : Math.round(x.precision * 100) + "%"}</td></tr>`).join("") || `<tr><td colspan="9" class="hint">No findings yet</td></tr>`}</tbody></table></div>
     <h2>All findings</h2><div class="card fit"><table><thead><tr><th>Application</th><th>Severity</th><th>Finding</th><th>Owner</th><th>Status</th><th>Due</th></tr></thead><tbody>
-      ${r.findings.map(f => `<tr><td><a href="#/${/^(CLM|UPL)-/.test(f.case_id) ? "dup" : "app"}/${esc(f.case_id)}">${esc(f.case_id)}</a></td><td>${pill(f.severity, SEV[f.severity])}</td><td>${esc(f.title)}<div class="hint">${esc(f.detail)}</div></td><td>${esc(f.owner)}</td><td>${pill(...(FIND_STATUS[f.status] || [f.status, "p-mute"]))}</td><td>${f.status === "PROPOSED" ? rel(f.due_at) : "—"}</td></tr>`).join("") || `<tr><td colspan="6" class="hint">No findings yet</td></tr>`}</tbody></table></div>`;
+      ${r.findings.map(f => `<tr><td><a href="#/${/^(CLM|UPL)-/.test(f.case_id) ? "dup" : /^(draft|paste)-/.test(f.case_id) ? "legal" : "app"}/${esc(f.case_id)}">${esc(f.case_id)}</a></td><td>${pill(f.severity, SEV[f.severity])}</td><td>${esc(f.title)}<div class="hint">${esc(f.detail)}</div></td><td>${esc(f.owner)}</td><td>${pill(...(FIND_STATUS[f.status] || [f.status, "p-mute"]))}</td><td>${f.status === "PROPOSED" ? rel(f.due_at) : "—"}</td></tr>`).join("") || `<tr><td colspan="6" class="hint">No findings yet</td></tr>`}</tbody></table></div>`;
 }
 async function viewAudit() {
   const rows = await api("/api/audit");
@@ -821,6 +846,82 @@ async function uploadPhoto(file) {
   } catch (e) { toast(e.message); }
 }
 
+// ------------------------------------------------------------------ 07 · legal acts
+const CL_STATUS = {conflict: ["conflict", "p-bad"], consistent: ["matches an act", "p-ok"], new: ["new provision", "p-info"]};
+const pct = x => Math.round(x * 100) + "%";
+function diffText(text, oldS, newS) {
+  const i = text.indexOf(oldS);
+  if (i < 0 || newS == null) return esc(text);
+  return esc(text.slice(0, i)) + `<del>${esc(oldS)}</del> <ins>${esc(newS)}</ins>` + esc(text.slice(i + oldS.length));
+}
+async function viewLegal(did) {
+  const L = await api("/api/legal/drafts");
+  if (!did) did = (L.drafts[0] || {}).id;
+  const picker = `<div class="row" style="margin-top:14px;gap:8px">${L.drafts.map(d => `<button class="btn ${d.id === did ? "primary" : ""}" onclick="location.hash='#/legal/${esc(d.id)}'">${d.source === "upload" ? "⬆ " : ""}${esc(d.title)} ${d.analysed ? pill(d.conflicts ? `${d.conflicts} flag(s)` : "no conflicts", d.conflicts ? "p-bad" : "p-ok") : ""}</button>`).join("")}
+    <button class="btn" onclick="$('#pasteBox').style.display='block'">Paste a draft</button></div>
+    <div class="card" id="pasteBox" style="display:none;margin-top:10px"><b>Paste a draft act</b><div class="hint" style="margin:2px 0 8px">First line is the title; number each clause, e.g. <span class="mono">3.2. Compensation shall be paid within 30 working days…</span></div>
+      <textarea id="pasteText" style="width:100%;min-height:160px;font:inherit;font-size:13px;padding:8px;border:1px solid var(--line);border-radius:8px"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn primary" onclick="pasteDraft()">Save draft</button><button class="btn" onclick="$('#pasteBox').style.display='none'">Cancel</button></div></div>`;
+  const head = `<div class="row"><span class="tag">AIUC-004</span>${pill("live demo", "p-ok")}</div>
+    <h1 style="margin-top:8px">07 · Legal act analysis assistant</h1>
+    <div class="sub">A lawyer pastes a draft act. Every clause is searched against the register of ${L.acts} earlier acts; terms, amounts and rates are compared by rule, not by the model; each suggested change carries its source. Not a formal legal opinion: the lawyer approves the final text.</div>${picker}`;
+  if (!did) { $("#main").innerHTML = head + `<div class="empty">No drafts.</div>`; return; }
+  const d = await api(`/api/legal/${encodeURIComponent(did)}`);
+  const r = d.result, dr = d.draft;
+  const byNo = r ? Object.fromEntries(r.clauses.map(c => [c.no, c])) : {};
+  const draftCard = `<div class="card"><div class="row" style="justify-content:space-between"><div><span class="hint">Pasted · ${d.source === "upload" ? "your draft" : "sample"}</span><div><b>${esc(dr.title)}</b>${dr.subtitle ? ` <span class="hint">· ${esc(dr.subtitle)}</span>` : ""}</div></div>
+      <button class="btn primary" id="legalBtn" onclick="analyseDraft('${esc(did)}')">${r ? "Re-analyse" : "Analyse draft"}</button></div>
+    <div class="clauses">${dr.clauses.map(c => { const x = byNo[c.no]; const st = x && CL_STATUS[x.status];
+      return `<div class="clause ${x ? x.status : ""}" onclick="showMatches('${esc(c.no)}')"><span class="mono no">${esc(c.no)}</span><span>${esc(c.text)}</span>${st ? pill(st[0], st[1]) : ""}</div>`; }).join("")}</div></div>`;
+  let chat = "", right = `<div class="card"><b>Semantic search</b><div class="hint" style="margin-top:4px">Run the analysis to match each clause against earlier acts.</div></div>`;
+  if (r) {
+    const sug = r.conflicts.map(c => `<div class="sugg"><div class="row" style="justify-content:space-between"><b>Clause ${esc(c.clause)}</b><span class="tag">${esc(c.rule)}</span></div>
+        <div class="hint">${esc(c.why)}</div>
+        ${c.new_text ? `<div class="dtext">${diffText(byNo[c.clause].text, c.old, c.new)}</div>` : `<div class="hint">No automatic wording: check manually.</div>`}
+        <div class="hint">Source: <b>${esc(c.source_name)}</b>${c.source_text ? ` — “${esc(c.source_text)}”` : ""}</div></div>`).join("");
+    chat = `<div class="bubble me">Was there a similar act before? What should change?</div>
+      <div class="bubble ai"><div class="row" style="gap:6px"><span class="av" style="background:#1a9bef">AI</span><b>Legal assistant</b><span class="hint">· ${esc(r.versions.model)}</span></div>
+        <div style="margin-top:8px">${esc(r.answer)}</div>
+        ${sug ? `<div style="margin-top:10px">${sug}</div>` : ""}
+        <div class="hint" style="margin-top:8px">Sources: ${r.citations.map(c => `<span class="mono">${esc(c)}</span>`).join(" · ") || "—"} · not a formal legal opinion
+          ${r.unknown_citations.length ? `<div class="flag fail">✗ cited but not retrieved: ${r.unknown_citations.map(esc).join(", ")}</div>` : ""}</div></div>`;
+    right = `<div class="card"><b>Semantic search</b><div class="hint">Clause-level match against past acts</div>
+      ${r.similar.map(s => `<div class="simact"><div><b>${esc(s.name)}</b><div class="hint">${s.year} · ${esc(s.topic)} · ${s.clauses} clause match(es)</div></div><div class="score">${pct(s.score)}</div></div>`).join("") || `<div class="hint" style="margin-top:8px">No similar acts in force.</div>`}
+      ${r.repealed_similar.map(s => `<div class="simact rep"><div><b>${esc(s.name)}</b> ${pill("repealed", "p-mute")}<div class="hint">${s.year} · ${esc(s.topic)} · not used for conflicts</div></div><div class="score">${pct(s.score)}</div></div>`).join("")}
+      <div class="hint" style="margin-top:10px">${r.stats.clauses} clauses × ${r.stats.compared / Math.max(1, r.stats.clauses)} register clauses compared in ${r.stats.seconds < 0.1 ? "<0.1" : r.stats.seconds} s · ${r.conflicts.length} flag(s) · lawyer approves the final text</div></div>
+      <div class="card" id="matchCard" style="margin-top:14px"><b>Clause matches</b><div class="hint">Click a clause on the left.</div></div>`;
+  }
+  let bottom = "";
+  if (r) {
+    if (d.findings.length) bottom += `<h2>Findings for the lawyer <span class="count">Confirmed = accept the suggested wording</span></h2>` + d.findings.map(findingCard).join("");
+    const rv = d.revised;
+    bottom += `<h2>Revised draft ${rv.pending ? pill(`${rv.pending} awaiting the lawyer`, "p-warn") : pill("all findings reviewed", "p-ok")}</h2>
+      <div class="card"><div class="clauses">${rv.clauses.map(c => `<div class="clause"><span class="mono no">${esc(c.no)}</span><span>${c.changed ? (() => { const ch = rv.changes.filter(x => x.clause === c.no); let t = esc(c.original); ch.forEach(x => { t = t.replace(esc(x.old), `<del>${esc(x.old)}</del> <ins>${esc(x.new)}</ins>`); }); return t; })() : esc(c.text)}</span></div>`).join("")}</div>
+      <div class="row" style="margin-top:10px"><a class="btn" href="/api/legal/${encodeURIComponent(did)}/export.md">Download revised text (.md)</a><span class="hint">${rv.changes.length} change(s) accepted, each with its source</span></div></div>`;
+  }
+  $("#main").innerHTML = head + `<div class="legalgrid"><div>${draftCard}${chat}</div><div>${right}</div></div>${bottom}`;
+  state.legal = d;
+}
+function showMatches(no) {
+  const r = state.legal && state.legal.result, el = $("#matchCard");
+  if (!r || !el) return;
+  document.querySelectorAll(".clause.on").forEach(e => e.classList.remove("on"));
+  const c = r.clauses.find(x => x.no === no);
+  [...document.querySelectorAll(".legalgrid .clause")].find(e => e.querySelector(".no").textContent === no)?.classList.add("on");
+  el.innerHTML = `<b>Clause ${esc(no)} matches</b><div class="hint" style="margin-bottom:6px">${esc(c.text)}</div>` + (c.matches.length ? c.matches.map(m =>
+    `<div class="simact"><div><b>${esc(m.act)} §${esc(m.no)}</b> ${m.status !== "in force" ? pill(m.status, "p-mute") : ""}<div class="hint">${esc(m.text)}</div></div><div class="score">${pct(m.score)}</div></div>`).join("")
+    : `<div class="hint">No earlier act regulates this: a new provision.</div>`);
+}
+async function analyseDraft(did) {
+  const b = $("#legalBtn"); b.disabled = true; b.innerHTML = `<span class="spin"></span> Analysing…`;
+  try { await api(`/api/legal/${encodeURIComponent(did)}/analyse?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); await viewLegal(did); }
+  catch (e) { toast(e.message); b.disabled = false; b.textContent = "Analyse draft"; }
+}
+async function pasteDraft() {
+  try { const r = await api("/api/legal/drafts", {method: "POST", body: JSON.stringify({text: $("#pasteText").value})}); location.hash = `#/legal/${r.id}`; }
+  catch (e) { toast(e.message); }
+}
+
 // ------------------------------------------------------------------ router
 async function route() {
   renderSide();
@@ -831,6 +932,7 @@ async function route() {
     else if (h.startsWith("#/uc/")) h === "#/uc/06" ? await viewMeet() : viewUC(h.slice(5));
     else if (h.startsWith("#/dup")) await viewDup(h.length > 6 ? decodeURIComponent(h.slice(6)) : null);
     else if (h === "#/damage") await viewDamage();
+    else if (h.startsWith("#/legal")) await viewLegal(h.length > 8 ? decodeURIComponent(h.slice(8)) : null);
     else if (h.startsWith("#/meet")) await viewMeet(h.length > 7 ? decodeURIComponent(h.slice(7)) : null);
     else if (h === "#/queue") await viewQueue();
     else if (h === "#/audit") await viewAudit();

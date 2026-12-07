@@ -1,0 +1,22 @@
+{
+  "policy": "legal-acts",
+  "version": "legal-acts-v1.0",
+  "effective_from": "2026-12-01",
+  "parameters": {
+    "match_threshold": 0.35,
+    "compare_threshold": 0.45,
+    "similar_acts": 3,
+    "act_threshold": 0.4,
+    "working_days_per_calendar_day": 0.714
+  },
+  "owners": {
+    "Legal counsel": {"due_hours": {"high": 24, "medium": 48, "low": 120, "info": 168}}
+  },
+  "rules": {
+    "L-CONF-01": {"title": "Term, amount or rate differs from an act in force", "severity": "high", "owner": "Legal counsel"},
+    "L-CONF-02": {"title": "Same term counted on a different basis (calendar vs working days)", "severity": "medium", "owner": "Legal counsel"},
+    "L-REF-01": {"title": "Reference to a repealed act", "severity": "medium", "owner": "Legal counsel"},
+    "L-REF-02": {"title": "Reference to an act not found in the register", "severity": "low", "owner": "Legal counsel"},
+    "L-SRC-01": {"title": "Assistant cited a source it was not given", "severity": "medium", "owner": "Legal counsel"}
+  }
+}

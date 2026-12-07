@@ -1,0 +1,8 @@
+Draft Internal Rule CM-03
+Agent commission for online sales
+Date: 2026-11-20
+
+1.1. Commission paid to insurance agents for compulsory motor insurance contracts sold through the online channel shall be 12% of the premium.
+1.2. Commission shall be paid monthly, no later than the 15th day of the following month.
+2.1. Complaints about agents shall be acknowledged within 3 working days and answered within 30 calendar days.
+2.2. Personal data collected by agents shall be stored only in systems located in the Republic.

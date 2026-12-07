@@ -20,7 +20,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
-from . import certificate, config, intake, llm, meetlog, photos, pipeline, registry
+from . import certificate, config, intake, legal, llm, meetlog, photos, pipeline, registry
 
 STATIC = config.ROOT / "app" / "static"
 
@@ -340,6 +340,51 @@ async def photos_upload(req: Request):
         return _err(e, 400)
 
 
+# ---------------------------------------------------------------- UC 07 legal acts
+async def legal_drafts(_: Request):
+    return _json({"drafts": legal.list_drafts(), "acts": len(legal.corpus())})
+
+
+async def legal_paste(req: Request):
+    if not config.ALLOW_UPLOADS:
+        return _json({"error": "uploads are disabled in this public demo - use the sample drafts"}, 403)
+    try:
+        return _json(legal.save_draft((await req.json()).get("text", "")))
+    except ValueError as e:
+        return _err(e, 400)
+
+
+async def legal_corpus(_: Request):
+    return _json({"acts": [{**a, "name": legal.act_name(a)} for a in legal.corpus()]})
+
+
+async def legal_get(req: Request):
+    try:
+        return _json(legal.get(req.path_params["did"]))
+    except KeyError as e:
+        return _err(e, 404)
+
+
+async def legal_analyse(req: Request):
+    try:
+        return _json(await heavy(legal.analyse, req.path_params["did"], req.query_params.get("actor", "legal.counsel")))
+    except KeyError as e:
+        return _err(e, 404)
+    except Exception as e:
+        return _err(e)
+
+
+async def legal_export(req: Request):
+    did = req.path_params["did"]
+    try:
+        return Response(legal.export_markdown(did), media_type="text/markdown; charset=utf-8",
+                        headers={"content-disposition": f'attachment; filename="{did}-revised.md"'})
+    except KeyError as e:
+        return _err(e, 404)
+    except PermissionError as e:
+        return _err(e, 409)
+
+
 # ---------------------------------------------------------------- shared
 async def run_all(req: Request):
     actor = req.query_params.get("actor", "operator")
@@ -356,6 +401,7 @@ def _reset():
     registry.init(reset=True)
     meetlog.init()
     photos.init()
+    legal.init()
     photos.JOB.update(running=False, done=0, total=0, started=None, finished=None, error=None)
     for p in (config.GENERATED_DIR, config.UPLOADS_DIR):
         if p.exists():
@@ -416,6 +462,12 @@ routes = [
     Route("/api/photos/file/{rel:path}", photos_file),
     Route("/api/photos/claims/{cid}/check", photos_check, methods=["POST"]),
     Route("/api/photos/claims/{cid}", photos_claim),
+    Route("/api/legal/drafts", legal_drafts),
+    Route("/api/legal/drafts", legal_paste, methods=["POST"]),
+    Route("/api/legal/corpus", legal_corpus),
+    Route("/api/legal/{did}/analyse", legal_analyse, methods=["POST"]),
+    Route("/api/legal/{did}/export.md", legal_export),
+    Route("/api/legal/{did}", legal_get),
     Route("/api/registry", reg),
     Route("/api/findings/{fid:int}/review", review, methods=["POST"]),
     Route("/api/audit", audit),
@@ -424,4 +476,5 @@ routes = [
 registry.init()
 meetlog.init()
 photos.init()
+legal.init()
 app = Starlette(routes=routes, middleware=[Middleware(PasswordGate)])

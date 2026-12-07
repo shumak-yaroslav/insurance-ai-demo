@@ -1,0 +1,13 @@
+Draft Decision No. 47
+On electronic claims settlement
+Date: 2026-12-01
+
+1.1. This Decision governs claims submitted electronically through the Bureau portal.
+2.1. A claim is registered when the claimant uploads the claim form, the ID card, the driving licence and the vehicle registration certificate.
+2.2. Missing documents shall be requested from the claimant within 3 working days of registration.
+3.1. Claims up to AZN 1,500 may be settled on the basis of a joint accident report without an expert assessment.
+3.2. Compensation shall be paid within 30 working days after all documents are received.
+3.3. A refusal shall be notified to the claimant in writing within 10 working days, stating the grounds.
+4.1. The claimant may upload photos of the damaged vehicle through the Bureau portal.
+4.2. Uploaded photos shall be checked automatically against the claims photo archive before payment.
+5.1. Matters not covered by this Decision are governed by Decision No. 7 (2021).
