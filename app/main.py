@@ -5,6 +5,7 @@ import base64
 import binascii
 import io
 import json
+import re
 import secrets
 import shutil
 import threading
@@ -19,7 +20,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
-from . import certificate, config, intake, llm, pipeline, registry
+from . import certificate, config, intake, llm, meetlog, pipeline, registry
 
 STATIC = config.ROOT / "app" / "static"
 
@@ -213,6 +214,67 @@ async def create_application(req: Request):
         return _err(e)
 
 
+# ---------------------------------------------------------------- UC 06 MeetLog
+async def meetings(_: Request):
+    return _json({"meetings": meetlog.list_meetings()})
+
+
+async def meeting(req: Request):
+    try:
+        return _json(meetlog.get(req.path_params["mid"]))
+    except KeyError as e:
+        return _err(e, 404)
+
+
+async def meeting_upload(req: Request):
+    if not config.ALLOW_UPLOADS:
+        return _json({"error": "uploads are disabled in this public demo - use the sample meetings"}, 403)
+    try:
+        return _json(meetlog.save_upload(req.query_params.get("filename", "transcript.vtt"), await req.body()))
+    except ValueError as e:
+        return _err(e, 400)
+
+
+async def meeting_draft(req: Request):
+    try:
+        return _json(await heavy(meetlog.draft, req.path_params["mid"], req.query_params.get("actor", "meeting.owner")))
+    except KeyError as e:
+        return _err(e, 404)
+    except Exception as e:
+        return _err(e)
+
+
+async def meeting_approve(req: Request):
+    body = await req.json()
+    try:
+        return _json(meetlog.approve(req.path_params["mid"], body.get("protocol") or {}, body.get("comment", ""),
+                                     body.get("reviewer") or "meeting.owner"))
+    except KeyError as e:
+        return _err(e, 404)
+    except ValueError as e:
+        return _err(e, 400)
+
+
+async def meeting_export(req: Request):
+    mid, fmt = req.path_params["mid"], req.path_params["fmt"]
+    try:
+        stem = re.sub(r"[^A-Za-z0-9-]+", "-", mid.split(":", 1)[-1].rsplit(".", 1)[0])
+        if fmt == "pdf":
+            return Response(meetlog.export_pdf(mid), media_type="application/pdf",
+                            headers={"content-disposition": f'inline; filename="{stem}-protocol.pdf"'})
+        if fmt == "md":
+            return Response(meetlog.export_markdown(mid), media_type="text/markdown; charset=utf-8",
+                            headers={"content-disposition": f'attachment; filename="{stem}-protocol.md"'})
+        if fmt == "csv":
+            return Response(meetlog.export_actions_csv(mid), media_type="text/csv; charset=utf-8",
+                            headers={"content-disposition": f'attachment; filename="{stem}-actions.csv"'})
+        return _json({"error": "unknown format"}, 404)
+    except KeyError as e:
+        return _err(e, 404)
+    except PermissionError as e:
+        return _err(e, 409)
+
+
 # ---------------------------------------------------------------- shared
 async def run_all(req: Request):
     actor = req.query_params.get("actor", "operator")
@@ -227,6 +289,7 @@ async def run_all(req: Request):
 
 def _reset():
     registry.init(reset=True)
+    meetlog.init()
     for p in (config.GENERATED_DIR, config.UPLOADS_DIR):
         if p.exists():
             shutil.rmtree(p)
@@ -272,10 +335,17 @@ routes = [
     Route("/api/upload", upload, methods=["POST"]),
     Route("/api/staged/{token}/preview.png", staged_preview),
     Route("/api/prefill", prefill, methods=["POST"]),
+    Route("/api/meetings", meetings),
+    Route("/api/meetings/upload", meeting_upload, methods=["POST"]),
+    Route("/api/meetings/{mid}/draft", meeting_draft, methods=["POST"]),
+    Route("/api/meetings/{mid}/approve", meeting_approve, methods=["POST"]),
+    Route("/api/meetings/{mid}/export.{fmt}", meeting_export),
+    Route("/api/meetings/{mid}", meeting),
     Route("/api/registry", reg),
     Route("/api/findings/{fid:int}/review", review, methods=["POST"]),
     Route("/api/audit", audit),
 ]
 
 registry.init()
+meetlog.init()
 app = Starlette(routes=routes, middleware=[Middleware(PasswordGate)])

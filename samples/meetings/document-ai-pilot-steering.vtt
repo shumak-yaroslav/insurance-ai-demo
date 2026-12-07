@@ -1,0 +1,51 @@
+WEBVTT
+
+NOTE Meeting: Document AI Pilot Steering Meeting
+NOTE Date: 2026-09-30 10:00, Microsoft Teams, 45 min
+NOTE Participants: Rauf Aliyev (Chair); Nigar Huseynova (Data & AI); Tural Mammadli (Operations); Samira Karimova (Compliance)
+NOTE Recording and transcription started. A recording notice was shown to all participants.
+
+00:00:02.000 --> 00:00:08.000
+<v Rauf Aliyev>Good morning. Let's review the document AI pilot results. Nigar, the numbers please.</v>
+
+00:01:10.000 --> 00:01:24.000
+<v Nigar Huseynova>Extraction accuracy reached 97% on critical fields across 1,240 applications. The target is 98%.</v>
+
+00:02:30.000 --> 00:02:49.000
+<v Nigar Huseynova>Most misses are VIN numbers on phone photos. The two readings disagree there and the case goes to an operator, so no wrong value reached a certificate.</v>
+
+00:04:15.000 --> 00:04:31.000
+<v Tural Mammadli>Operators handled 18% of applications manually. Average review time was 3 minutes per application.</v>
+
+00:05:40.000 --> 00:05:58.000
+<v Samira Karimova>From the compliance side, human approval must stay for every issued certificate during the pilot.</v>
+
+00:07:05.000 --> 00:07:14.000
+<v Rauf Aliyev>Agreed. We keep human approval for every issued certificate.</v>
+
+00:09:40.000 --> 00:09:55.000
+<v Tural Mammadli>Operator review only for low-confidence or mismatched fields works well, the queue is manageable.</v>
+
+00:12:05.000 --> 00:12:16.000
+<v Rauf Aliyev>Decision: extend the pilot to two more branches.</v>
+
+00:13:20.000 --> 00:13:31.000
+<v Rauf Aliyev>Tural, please prepare the branch rollout plan by 14 October.</v>
+
+00:14:02.000 --> 00:14:05.000
+<v Tural Mammadli>Will do.</v>
+
+00:15:30.000 --> 00:15:42.000
+<v Rauf Aliyev>Samira, please run the privacy review of the new branches by 21 October.</v>
+
+00:16:10.000 --> 00:16:22.000
+<v Samira Karimova>Yes. I will need the data flow diagrams from IT for that.</v>
+
+00:17:45.000 --> 00:17:58.000
+<v Rauf Aliyev>Nigar, please prepare an accuracy report per field by 28 October.</v>
+
+00:18:30.000 --> 00:18:49.000
+<v Nigar Huseynova>Okay. Open question: do we retrain on Azerbaijani-language licences now or wait for more data?</v>
+
+00:19:50.000 --> 00:19:58.000
+<v Rauf Aliyev>Let's leave that open until the report. Thank you all.</v>

@@ -143,6 +143,29 @@ tr.crit td:first-child::after{content:" ●";color:var(--brand);font-size:9px;ve
 details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin:18px 0 8px}
 .ic.warn{color:var(--warn)}
 .doc td:first-child{white-space:nowrap}
+.meetgrid{display:grid;grid-template-columns:minmax(320px,5fr) 7fr;gap:14px;margin-top:14px;align-items:start}
+.transcript{max-height:78vh;overflow:auto}
+.seg{display:flex;gap:10px;padding:8px 6px;border-radius:8px;font-size:13px;transition:background .15s}
+.seg.on{background:#fff6d6}
+.seg .av{flex:none;width:28px;height:28px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.seg .who{font-size:12px}
+.protocol .psec{margin-top:14px}
+.protocol .ph{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2);margin-bottom:6px;font-weight:600}
+.protocol .pitem{margin:3px 0}
+.protocol .dash{color:var(--ink2)}
+.pe{font:inherit;border:1px solid transparent;border-radius:6px;padding:3px 6px;background:#fafbfc;flex:1;min-width:0;width:100%;color:var(--ink)}
+.pe:hover,.pe:focus{border-color:var(--line);background:#fff;outline:none}
+.pe.title{font-size:16px;font-weight:650}
+textarea.pe{min-height:44px;resize:vertical}
+.ts{font-size:11.5px;color:#1a6fb0;text-decoration:none;white-space:nowrap}
+.x{border:0;background:none;color:var(--ink2);cursor:pointer;font-size:15px;padding:0 4px}
+.flag{font-size:12px;margin:3px 0 3px 18px;padding:3px 8px;border-radius:6px}
+.flag.fail{background:var(--bad-bg);color:var(--bad)} .flag.warn{background:var(--warn-bg);color:var(--warn)}
+table.acts{table-layout:fixed}
+table.acts td{vertical-align:top}
+table.acts input[type=date]{width:100%}
+table.acts .flag{margin-left:0}
+
 </style>
 </head>
 <body>
@@ -211,7 +234,7 @@ const UCS = [
          "Agent: summarises a long thread for the next engineer, spots recurring incidents"],
    reuse:"“The model classifies, the table routes” pattern and versioned policy files."},
   {id:"06", n:"06", code:"AIUC-002", title:"MeetLog Meeting Protocols", sub:"Zoom and Teams meetings to an approved protocol",
-   method:"Speech to text · Generative AI", kpi:"≥60% less protocol preparation time", status:"next",
+   method:"Speech to text · Generative AI", kpi:"≥60% less protocol preparation time", status:"ready", href:"#/meet",
    plan:["Upload a Teams / Zoom transcript (.vtt keeps speaker names) or an audio file (local Whisper)",
          "Draft protocol: participants, discussed, decisions, actions with owner and deadline",
          "The meeting owner edits and approves before anything is shared; the draft stays a draft until then",
@@ -260,8 +283,8 @@ const fval = (k, v) => v == null ? "—" : Array.isArray(v) ? v.join(", ") : /^\
 // ------------------------------------------------------------------ sidebar
 function renderSide() {
   const view = location.hash || "#/home";
-  const nav = (href, title, s, right = "") =>
-    `<button class="nav ${view === href ? "active" : ""}" onclick="location.hash='${href}'"><div class="t"><span>${title}</span>${right}</div>${s ? `<div class="s">${s}</div>` : ""}</button>`;
+  const nav = (href, title, s, right = "", active = false) =>
+    `<button class="nav ${view === href || active ? "active" : ""}" onclick="location.hash='${href}'"><div class="t"><span>${title}</span>${right}</div>${s ? `<div class="s">${s}</div>` : ""}</button>`;
   let h = nav("#/home", "Overview", "Seven use cases from the deck");
   h += `<h4>01 · 02 Documents → Certificate</h4>`;
   for (const a of state.apps) {
@@ -270,8 +293,10 @@ function renderSide() {
              o ? pill(a.certificate ? "Issued" : o[0].split(" ·")[0], a.certificate ? "p-ok" : o[2]) : pill("not run", "p-mute"));
   }
   h += nav("#/new", "+ New application", "Upload your own documents");
+  h += `<h4>06 MeetLog</h4>`;
+  h += nav("#/meet", "Meeting → protocol", "Teams / Zoom transcript, owner approval", "", view.startsWith("#/meet"));
   h += `<h4>Next use cases</h4>`;
-  for (const u of UCS.slice(1)) h += nav(`#/uc/${u.id}`, `${u.n} · ${u.title}`, u.code, pill("next", "p-mute"));
+  for (const u of UCS.slice(1).filter(u => u.status !== "ready")) h += nav(`#/uc/${u.id}`, `${u.n} · ${u.title}`, u.code, pill("next", "p-mute"));
   h += `<h4>Operations</h4>`;
   h += nav("#/queue", "Operator queue & KPIs", "Findings, verdicts, rule precision");
   h += nav("#/audit", "Audit trail", "Every run and every decision");
@@ -289,7 +314,7 @@ async function loadApps() { state.apps = (await api("/api/applications")).applic
 
 // ------------------------------------------------------------------ overview
 function viewHome() {
-  const card = u => `<div class="card uc" onclick="location.hash='${u.id === "01-02" ? (state.apps[0] ? "#/app/" + state.apps[0].id : "#/new") : "#/uc/" + u.id}'">
+  const card = u => `<div class="card uc" onclick="location.hash='${u.id === "01-02" ? (state.apps[0] ? "#/app/" + state.apps[0].id : "#/new") : u.href || "#/uc/" + u.id}'">
     <div class="row" style="justify-content:space-between"><span class="num">${u.n}</span>${u.status === "ready" ? pill("live demo", "p-ok") : pill("next", "p-mute")}</div>
     <div class="ttl">${esc(u.title)}</div><div class="m">${esc(u.sub)}</div>
     <div class="m"><span class="tag">${esc(u.code)}</span> ${esc(u.method)}</div>
@@ -304,7 +329,12 @@ function viewHome() {
       <li>In B, give each finding a verdict with a comment, then <b>Approve &amp; issue</b>: the certificate uses the plate from the registration, not the typo from the form.</li>
       <li><b>C</b>: an electricity bill uploaded instead of the ID card, and a category-C truck with a B-only licence. The certificate cannot be issued until the applicant re-uploads; the model never rejects on its own.</li>
       <li><b>+ New application</b>: upload three documents, the form fills itself (UC1), then the same checks run (UC2).</li>
-      <li><b>Operator queue</b>: verdicts turn into rule precision and the false-flag rate — the AIUC-010 KPIs.</li></ol></div>`;
+      <li><b>Operator queue</b>: verdicts turn into rule precision and the false-flag rate — the AIUC-010 KPIs.</li></ol></div>
+    <h2>How to show 06 · MeetLog in three minutes</h2>
+    <div class="card"><ol style="margin:0;padding-left:20px">
+      <li><b>Document AI Pilot Steering</b> → <b>Draft protocol</b>: the protocol from slide 23 appears next to the transcript; hover <span class="mono">▸ 00:12:05</span> to see where a decision came from.</li>
+      <li>Edit or remove an item, add a comment, <b>Approve &amp; share</b>; then open the PDF and the actions CSV.</li>
+      <li><b>Claims Backlog Weekly</b>: no recording notice, a task for someone who was not in the meeting, a task without a deadline — each flagged on its item.</li></ol></div>`;
 }
 
 // ------------------------------------------------------------------ placeholder use cases
@@ -535,6 +565,123 @@ async function viewAudit() {
     ${rows.map(a => `<tr><td>${fmtTime(a.ts)}</td><td>${esc(a.case_id || "")}</td><td>${esc(a.actor)}</td><td class="mono">${esc(a.action)}</td><td class="mono wrap">${esc(JSON.stringify(a.detail))}</td></tr>`).join("") || `<tr><td colspan="5" class="hint">Empty</td></tr>`}</tbody></table></div>`;
 }
 
+
+// ------------------------------------------------------------------ 06 · MeetLog
+const SPK_COLORS = ["#1f4e79", "#9e2b33", "#1e7f4f", "#8a5a00", "#5b3f8c", "#2f6f7a"];
+function initials(n) { return n.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase(); }
+async function loadMeetings() { state.meetings = (await api("/api/meetings")).meetings; }
+
+async function viewMeet(mid) {
+  await loadMeetings();
+  if (!mid) mid = (state.meetings.find(m => m.source === "sample" && /steering/.test(m.file)) || state.meetings[0] || {}).id;
+  const picker = `<div class="row" style="margin-top:14px;gap:8px">${state.meetings.map(m => `<button class="btn ${m.id === mid ? "primary" : ""}" onclick="location.hash='#/meet/${encodeURIComponent(m.id)}'">${m.source === "upload" ? "⬆ " : ""}${esc(m.title)} ${m.status ? pill(m.status === "APPROVED" ? "approved" : "draft", m.status === "APPROVED" ? "p-ok" : "p-warn") : ""}</button>`).join("")}
+    <label class="btn">Upload transcript (.vtt / .txt)<input type="file" accept=".vtt,.txt" hidden onchange="uploadTranscript(this.files[0])"></label></div>`;
+  const head = `<div class="row"><span class="tag">AIUC-002</span>${pill("live demo", "p-ok")}</div>
+    <h1 style="margin-top:8px">06 · MeetLog: meeting to approved protocol</h1>
+    <div class="sub">Teams or Zoom transcript in, draft protocol out. Every item points at the line it came from; the meeting owner edits and approves before anything is shared.</div>${picker}`;
+  if (!mid) { $("#main").innerHTML = head + `<div class="empty">No transcripts.</div>`; return; }
+  const data = await api(`/api/meetings/${encodeURIComponent(mid)}`);
+  state.meet = data;
+  const t = data.transcript, m = data.meeting;
+  const colors = Object.fromEntries(t.speakers.map((s, i) => [s, SPK_COLORS[i % SPK_COLORS.length]]));
+  const checks = (m && m.checks) || [];
+  const consent = t.consent_notice;
+  const steps = [
+    ["Bot joins the call", consent ? "Recording notice shown" : "No recording notice in transcript", consent ? "ok" : "warn"],
+    ["Speech to text", `${t.segments.length} lines · ${t.speakers.length} speakers · ${t.words} words`, "ok"],
+    ["AI drafts protocol", m ? `${m.versions.draft_seconds} s · ${checks.filter(c => c.result !== "pass").length} flag(s)` : "not drafted yet", m ? (checks.some(c => c.result === "fail") ? "bad" : checks.some(c => c.result === "warn") ? "warn" : "ok") : "idle"],
+    ["Owner approves", m ? (m.status === "APPROVED" ? `${esc(m.approved_by)} · ${m.edits} edit(s)` : "awaiting owner") : "—", m ? (m.status === "APPROVED" ? "ok" : "warn") : "idle"],
+    ["Archive & tasks", m && m.status === "APPROVED" ? "PDF, Markdown, actions CSV" : "after approval", m && m.status === "APPROVED" ? "ok" : "idle"],
+  ];
+  const flow = `<div class="flow" style="grid-template-columns:repeat(5,1fr)">${steps.map(([h, d, s], i) => `<div class="step ${s}"><div class="h"><span class="n">0${i + 1}</span>${h}</div><div class="d">${d}</div></div>`).join("")}</div>`;
+  const transcript = `<div class="card transcript"><div class="row" style="justify-content:space-between"><b>Transcript</b><span class="hint">${esc(t.when || "")}</span></div>
+    ${t.segments.map(s => `<div class="seg" id="seg-${s.ts.replace(/:/g, "")}"><span class="av" style="background:${colors[s.speaker]}">${esc(initials(s.speaker))}</span>
+      <div><div class="who"><b>${esc(s.speaker)}</b> <span class="mono hint">${s.ts}</span></div><div>${esc(s.text)}</div></div></div>`).join("")}</div>`;
+  let right;
+  if (!m) {
+    right = `<div class="card"><b>No protocol yet</b><div class="hint" style="margin:6px 0 12px">The model reads the transcript and drafts participants, discussed points, decisions, actions with owners and deadlines, and open questions.</div>
+      <button class="btn primary" id="draftBtn" onclick="draftMeeting('${esc(mid)}')">Draft protocol</button></div>`;
+  } else {
+    right = protocolCard(mid, m, checks);
+  }
+  $("#main").innerHTML = head + flow + `<div class="meetgrid">${transcript}<div>${right}</div></div>`;
+}
+
+function flagsFor(checks, ref) {
+  return checks.filter(c => c.ref === ref && c.result !== "pass").map(c => `<div class="flag ${c.result}">${c.result === "fail" ? "✗" : "!"} ${esc(c.detail)}</div>`).join("");
+}
+const tsLink = ts => ts ? `<a class="ts mono" href="javascript:void 0" onmouseenter="hl('${ts}')" onclick="hl('${ts}',true)">▸ ${esc(ts)}</a>` : "";
+function hl(ts, scroll) {
+  document.querySelectorAll(".seg.on").forEach(e => e.classList.remove("on"));
+  const el = document.getElementById("seg-" + ts.replace(/:/g, ""));
+  if (el) { el.classList.add("on"); if (scroll) el.scrollIntoView({block: "center", behavior: "smooth"}); }
+}
+
+function protocolCard(mid, m, checks) {
+  const draft = m.status !== "APPROVED";
+  const p = draft ? m.draft : m.final;
+  const ed = (cls, v, ph = "") => draft ? `<input class="pe ${cls}" value="${esc(v || "")}" placeholder="${esc(ph)}">` : esc(v || "—");
+  const list = (kind, items) => items.length ? items.map((x, i) => `<div class="pitem" data-kind="${kind}" data-ts="${esc(x.source_ts)}">
+      <div class="row" style="gap:6px;flex-wrap:nowrap"><span class="dash">—</span>${draft ? `<input class="pe text" value="${esc(x.text)}">` : `<span>${esc(x.text)}</span>`}${tsLink(x.source_ts)}${draft ? `<button class="x" title="Remove" onclick="this.closest('.pitem').remove()">×</button>` : ""}</div>
+      ${flagsFor(checks, `${kind === "open_questions" ? "open question" : kind.replace(/s$/, "")}:${i}`)}</div>`).join("") : `<div class="hint">none</div>`;
+  const actions = p.actions.length ? `<table class="acts"><colgroup><col style="width:52%"><col style="width:24%"><col style="width:130px"><col style="width:86px"></colgroup><thead><tr><th>Action</th><th>Owner</th><th>Due</th><th></th></tr></thead><tbody>${p.actions.map((a, i) => `
+      <tr class="pitem" data-kind="actions" data-ts="${esc(a.source_ts)}"><td>${ed("task", a.task)}${flagsFor(checks, `action:${i}`)}</td><td>${ed("owner", a.owner)}</td>
+      <td>${draft ? `<input class="pe due" type="date" value="${esc(a.due || "")}">` : esc(fmtDate(a.due))}</td><td style="white-space:nowrap">${tsLink(a.source_ts)}${draft ? `<button class="x" onclick="this.closest('tr').remove()">×</button>` : ""}</td></tr>`).join("")}</tbody></table>` : `<div class="hint">none</div>`;
+  const general = checks.filter(c => !c.ref && c.result !== "pass").map(c => `<div class="flag ${c.result}">! ${esc(c.detail)}</div>`).join("");
+  const v = m.versions || {};
+  return `<div class="card protocol">
+    <div class="row" style="justify-content:space-between">${draft ? pill("Draft · awaiting owner approval", "p-warn") : pill(`Approved by ${m.approved_by}`, "p-ok")}
+      <span class="hint">model ${esc(v.model || "")} · ${v.draft_seconds ?? "—"} s</span></div>
+    <h2 style="margin:12px 0 2px">${draft ? `<input class="pe title" value="${esc(p.title)}">` : esc(p.title)}</h2>
+    <div class="hint">${esc(fmtDate(p.date))}</div>${general}
+    <div class="psec">${draft ? `<textarea class="pe summary">${esc(p.summary || "")}</textarea>` : `<div>${esc(p.summary || "")}</div>`}</div>
+    <div class="psec"><div class="ph">Participants</div>${p.participants.map(x => `<div>— ${esc(x.name)}${x.role ? ` <span class="hint">· ${esc(x.role)}</span>` : ""}</div>`).join("")}</div>
+    <div class="psec"><div class="ph">Discussed</div>${list("discussed", p.discussed)}</div>
+    <div class="psec"><div class="ph">Decisions</div>${list("decisions", p.decisions)}</div>
+    <div class="psec"><div class="ph">Actions</div>${actions}</div>
+    <div class="psec"><div class="ph">Open questions</div>${list("open_questions", p.open_questions || [])}</div>
+    ${draft ? `<div class="review"><textarea id="meetComment" placeholder="Owner comment: what you checked before sharing (required)"></textarea>
+      <button class="btn primary" onclick="approveMeeting('${esc(mid)}')">Approve &amp; share</button>
+      <button class="btn" onclick="draftMeeting('${esc(mid)}')">Re-draft</button></div>`
+    : `<div class="reviewed"><b>${esc(m.approved_by)}</b> · ${fmtTime(m.approved_at)} — ${esc(m.approval_comment)} · owner made ${m.edits} edit(s) to the AI draft</div>
+      <div class="row" style="margin-top:12px"><a class="btn primary" target="_blank" href="/api/meetings/${encodeURIComponent(mid)}/export.pdf">Protocol PDF</a>
+      <a class="btn" href="/api/meetings/${encodeURIComponent(mid)}/export.md">Markdown</a>
+      <a class="btn" href="/api/meetings/${encodeURIComponent(mid)}/export.csv">Actions CSV (task system)</a>
+      <button class="btn" onclick="draftMeeting('${esc(mid)}')">Re-draft</button></div>`}
+  </div>`;
+}
+
+function collectProtocol() {
+  const card = document.querySelector(".protocol"), base = state.meet.meeting.draft;
+  const items = kind => [...card.querySelectorAll(`.pitem[data-kind="${kind}"]`)].map(el => ({text: el.querySelector(".text").value.trim(), source_ts: el.dataset.ts})).filter(x => x.text);
+  return {
+    title: card.querySelector(".pe.title").value.trim(), summary: card.querySelector(".pe.summary").value.trim(),
+    participants: base.participants, date: base.date,
+    discussed: items("discussed"), decisions: items("decisions"), open_questions: items("open_questions"),
+    actions: [...card.querySelectorAll('.pitem[data-kind="actions"]')].map(el => ({task: el.querySelector(".task").value.trim(),
+      owner: el.querySelector(".owner").value.trim(), due: el.querySelector(".due").value || null, source_ts: el.dataset.ts})).filter(a => a.task),
+  };
+}
+async function draftMeeting(mid) {
+  const b = $("#draftBtn"); if (b) { b.disabled = true; b.innerHTML = `<span class="spin"></span> Drafting…`; }
+  try { await api(`/api/meetings/${encodeURIComponent(mid)}/draft?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); await viewMeet(mid); }
+  catch (e) { toast(e.message); if (b) { b.disabled = false; b.textContent = "Draft protocol"; } }
+}
+async function approveMeeting(mid) {
+  try {
+    await api(`/api/meetings/${encodeURIComponent(mid)}/approve`, {method: "POST", body: JSON.stringify({protocol: collectProtocol(), comment: $("#meetComment").value, reviewer: reviewer()})});
+    toast("Protocol approved"); await viewMeet(mid);
+  } catch (e) { toast(e.message); }
+}
+async function uploadTranscript(file) {
+  if (!file) return;
+  try {
+    const r = await fetch(`/api/meetings/upload?filename=${encodeURIComponent(file.name)}`, {method: "POST", body: file});
+    const data = await r.json(); if (!r.ok) throw new Error(data.error);
+    location.hash = `#/meet/${encodeURIComponent(data.id)}`;
+  } catch (e) { toast(e.message); }
+}
+
 // ------------------------------------------------------------------ router
 async function route() {
   renderSide();
@@ -542,7 +689,8 @@ async function route() {
   try {
     if (h.startsWith("#/app/")) await viewApp(decodeURIComponent(h.slice(6)));
     else if (h === "#/new") viewNew();
-    else if (h.startsWith("#/uc/")) viewUC(h.slice(5));
+    else if (h.startsWith("#/uc/")) h === "#/uc/06" ? await viewMeet() : viewUC(h.slice(5));
+    else if (h.startsWith("#/meet")) await viewMeet(h.length > 7 ? decodeURIComponent(h.slice(7)) : null);
     else if (h === "#/queue") await viewQueue();
     else if (h === "#/audit") await viewAudit();
     else viewHome();
