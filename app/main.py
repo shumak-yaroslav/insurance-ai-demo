@@ -281,7 +281,7 @@ async def photos_report(_: Request):
 
 
 async def photos_batch(req: Request):
-    return _json(photos.start_batch(req.query_params.get("actor", "claims.analyst")))
+    return _json(photos.start_batch(req.query_params.get("actor", "claims.analyst"), req.query_params.get("scope", "all")))
 
 
 async def photos_inbox(_: Request):

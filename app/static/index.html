@@ -107,6 +107,7 @@ tr.crit td:first-child::after{content:" ●";color:var(--brand);font-size:9px;ve
 .toast{position:fixed;bottom:20px;right:20px;background:#16202c;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;z-index:30;max-width:420px}
 .legend{font-size:12px;color:var(--ink2);margin-top:8px}
 .hint{font-size:12px;color:var(--ink2)}
+.spin.dark{border-color:var(--brand);border-right-color:transparent}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}
 @keyframes s{to{transform:rotate(360deg)}}
 #settings{display:none;position:fixed;right:16px;top:60px;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 10px 28px rgba(22,32,44,.14);width:290px;flex-direction:column;gap:12px}
@@ -787,40 +788,53 @@ function bars(obj, colors) {
 }
 async function viewDamage() {
   const r = await api("/api/photos/report");
-  const j = r.job, pct = j.total ? Math.round(j.done / j.total * 100) : 0;
+  const j = r.job, pct = j.total ? Math.round(j.done / j.total * 100) : 0, up = r.uploaded;
   const acc = r.accuracy, a = x => x == null ? "—" : Math.round(x * 100) + "%";
+  const waiting = up.total - up.analysed;
+  const status = j.running
+    ? `<div class="row" style="gap:10px"><span class="spin dark"></span><div><b>Reading photo ${Math.min(j.done + 1, j.total)} of ${j.total}…</b>
+        <div class="progress"><i style="width:${pct}%"></i></div><div class="hint">Please wait, the report appears below as soon as it is ready.</div></div></div>`
+    : j.error ? `<div><b style="color:var(--bad)">Something went wrong</b><div class="hint">${esc(j.error)}</div></div>`
+    : waiting ? `<div><b>${waiting} photo${waiting > 1 ? "s" : ""} added, not read yet</b><div class="hint">Press “Analyse the photos” to read them.</div></div>`
+    : up.total ? `<div><b>✓ All ${up.total} photo${up.total > 1 ? "s" : ""} analysed</b><div class="hint">model <span class="mono">${esc(r.model)}</span></div></div>`
+    : `<div><b>No photos yet</b><div class="hint">Add the photos of a damaged car above.</div></div>`;
   const head = `<h1>Damage report</h1>
-    <div class="sub">Add photos of damaged cars. We read each photo (which side, which parts, how badly) and build a report per vehicle. The report also includes 42 photos of earlier claims.</div>
-    <div class="card row" style="margin-top:14px;justify-content:space-between"><div><b>Add photos of one vehicle</b><div class="hint">Each upload becomes one vehicle in the report. Then press the button on the right of the status line.</div></div>
-      <div class="row"><input id="dmgPlate" placeholder="plate (optional)" style="width:130px"><label class="btn">Choose photos<input type="file" accept="${PHOTO_PICK}" multiple hidden onchange="uploadDamage([...this.files])"></label></div></div>
-    <div class="card row" style="margin-top:14px;justify-content:space-between">
-      <div><b>${r.analysed} of ${r.total}</b> photos analysed · model <span class="mono">${esc(r.model)}</span>
-        ${j.running ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="hint">${j.done} / ${j.total}…</div>` : j.error ? `<div class="hint" style="color:var(--bad)">${esc(j.error)}</div>` : j.finished ? `<div class="hint">last batch ${((j.finished - j.started)).toFixed(1)} s · results cached per photo and model</div>` : ""}</div>
-      <button class="btn primary" id="batchBtn" onclick="runBatch()" ${j.running ? "disabled" : ""}>${j.running ? `<span class="spin"></span> Analysing…` : r.analysed ? "Analyse again" : `Analyse the photos`}</button></div>`;
+    <div class="sub">Add photos of damaged cars. We read each photo (which side, which parts, how badly) and build a report per vehicle.</div>
+    <div class="card row" style="margin-top:14px;justify-content:space-between"><div><b>Add photos of one vehicle</b><div class="hint">Each upload becomes one vehicle in the report. Reading starts automatically.</div></div>
+      <div class="row"><input id="dmgPlate" placeholder="plate (optional)" style="width:130px"><label class="btn" id="dmgPick">Choose photos<input type="file" accept="${PHOTO_PICK}" multiple hidden onchange="uploadDamage([...this.files])"></label></div></div>
+    <div class="card row" style="margin-top:14px;justify-content:space-between">${status}
+      ${up.total ? `<button class="btn primary" id="batchBtn" onclick="runBatch('new')" ${j.running || !waiting ? "disabled" : ""}>Analyse the photos</button>` : ""}</div>`;
   if (j.running) setTimeout(() => { if (location.hash.startsWith("#/damage")) viewDamage(); }, 700);
-  if (!r.analysed) { $("#main").innerHTML = head + `<div class="empty">Add photos of a damaged car, then analyse them.</div>`; return; }
+  const wait = (r.pending || []).map(v => `<div class="card vcard"><div style="min-width:0"><div class="row" style="justify-content:space-between"><b>${esc(v.claim_id)}</b>${pill(j.running ? "reading…" : "waiting", "p-info")}</div>
+      <div class="hint"><span class="mono">${esc(v.plate || "no plate")}</span> · ${v.photos.length} photo${v.photos.length > 1 ? "s" : ""}</div>
+      <div class="thumbs">${v.photos.map(p => `<img src="${thumb(p, 160)}" loading="lazy">`).join("")}</div></div></div>`).join("");
+  const pendingBlock = wait ? `<h2>Waiting to be read <span class="count">${r.pending.length}</span></h2><div class="vgrid">${wait}</div>` : "";
+  const refBlock = `<details class="expert"><summary>Details for experts: accuracy check on 42 reference photos</summary><div class="card">
+      <div class="hint" style="margin:2px 0 8px">${r.archive_analysed} of ${r.archive_total} reference photos read${r.labelled ? ` · ${r.labelled} labelled photos compared` : ""}. This costs one model call per photo.</div>
+      ${r.labelled ? `<div class="kv"><dt>Side</dt><dd><b>${a(acc.side)}</b></dd><dt>Severity</dt><dd><b>${a(acc.severity)}</b></dd><dt>Parts (overlap)</dt><dd><b>${a(acc.parts)}</b></dd></div>` : ""}
+      ${r.model.startsWith("mock") ? `<div class="hint" style="margin-top:8px">The offline mock reads the labels, so 100% only proves the plumbing. With a real model the same numbers measure the model.</div>` : ""}
+      <button class="btn" style="margin-top:10px" onclick="runBatch('all')" ${j.running ? "disabled" : ""}>Read the reference photos</button></div></details>`;
+  if (!r.analysed) { $("#main").innerHTML = head + pendingBlock + (wait ? "" : `<div class="empty">Add photos of a damaged car to get a report.</div>`) + refBlock; return; }
   const dist = `<div class="grid3" style="margin-top:14px">
     <div class="card"><b>Photos by side</b><div class="bars">${bars(r.by_side)}</div></div>
     <div class="card"><b>Photos by severity</b><div class="bars">${bars(r.by_severity, SEV_COL)}</div></div>
-    <div class="card"><b>In short</b><div style="margin-top:8px;font-size:15px"><b>${r.vehicles.length}</b> vehicles · <b>${r.analysed}</b> photos<br><b>${r.vehicles.filter(v => v.severity === "severe").length}</b> severely damaged · <b>${r.vehicles.filter(v => v.severity === "moderate").length}</b> moderately</div></div></div>
-    <details class="expert"><summary>Details for experts: accuracy against the labelled photos</summary><div class="card"><div class="hint" style="margin:2px 0 8px">${r.labelled} labelled photos · the first number a pilot measures</div>
-      <div class="kv"><dt>Side</dt><dd><b>${a(acc.side)}</b></dd><dt>Severity</dt><dd><b>${a(acc.severity)}</b></dd><dt>Parts (overlap)</dt><dd><b>${a(acc.parts)}</b></dd></div>
-      ${r.model.startsWith("mock") ? `<div class="hint" style="margin-top:8px">The offline mock reads the labels, so 100% only proves the plumbing. With a real model the same numbers measure the model.</div>` : ""}</div></details>`;
+    <div class="card"><b>In short</b><div style="margin-top:8px;font-size:15px"><b>${r.vehicles.length}</b> vehicles · <b>${r.analysed}</b> photos<br><b>${r.vehicles.filter(v => v.severity === "severe").length}</b> severely damaged · <b>${r.vehicles.filter(v => v.severity === "moderate").length}</b> moderately</div></div></div>`;
   const veh = r.vehicles.map(v => `<div class="card vcard">
     <div>${carSvg(v.sides, 92)}</div>
     <div style="min-width:0"><div class="row" style="justify-content:space-between"><b>${esc(v.claim_id)}</b>${pill(v.severity, SEV_PILL[v.severity])}</div>
       <div class="hint">${v.uploaded ? "⬆ uploaded · " : ""}${esc(v.vehicle)} ${v.colour ? "· " + esc(v.colour) + " ·" : ""} <span class="mono">${esc(v.plate || "no plate")}</span> · ${fmtDate(v.date)}</div>
       <table style="margin-top:6px"><tbody>${Object.entries(v.sides).map(([s, x]) => `<tr><td style="width:56px">${esc(s)}</td><td>${pill(x.severity, SEV_PILL[x.severity])}</td><td class="hint">${esc(x.parts.join(", ") || "—")}</td></tr>`).join("")}</tbody></table>
       <div class="thumbs">${v.photos.map(p => `<img src="${thumb(p, 160)}" loading="lazy" onclick="zoom('/api/photos/file/${p}')">`).join("")}</div></div></div>`).join("");
-  $("#main").innerHTML = head + dist + `<h2>Damage by vehicle <span class="count">${r.vehicles.length}</span></h2>${sevLegend()}<div class="vgrid">${veh}</div>`;
+  $("#main").innerHTML = head + pendingBlock + dist + `<h2>Damage by vehicle <span class="count">${r.vehicles.length}</span></h2>${sevLegend()}<div class="vgrid">${veh}</div>` + refBlock;
 }
 async function uploadDamage(files) {
   if (!files.length) return;
-  try { await postPhotos(files, ($("#dmgPlate") || {}).value || ""); toast(`${files.length} photo(s) uploaded: run the batch to analyse them`); await viewDamage(); }
-  catch (e) { toast(e.message); }
+  const pick = $("#dmgPick"); if (pick) { pick.style.pointerEvents = "none"; pick.innerHTML = `<span class="spin dark"></span> Uploading ${files.length} photo${files.length > 1 ? "s" : ""}…`; }
+  try { await postPhotos(files, ($("#dmgPlate") || {}).value || ""); await runBatch("new"); }
+  catch (e) { toast(e.message); await viewDamage(); }
 }
-async function runBatch() {
-  try { await api(`/api/photos/batch?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); await viewDamage(); }
+async function runBatch(scope) {
+  try { await api(`/api/photos/batch?scope=${scope || "all"}&actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); await viewDamage(); }
   catch (e) { toast(e.message); }
 }
 

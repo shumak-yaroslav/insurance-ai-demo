@@ -95,7 +95,7 @@ python run.py
 cp .env.example .env
 ```
 
-В `.env` впишите `ANTHROPIC_API_KEY=...`. Если ключ задан, провайдер переключается на `anthropic` автоматически. Модель по умолчанию — `claude-sonnet-5-5` (`ANTHROPIC_MODEL`). Перезапустите `python run.py`: в шапке появится имя модели.
+В `.env` впишите `ANTHROPIC_API_KEY=...`. Если ключ задан, провайдер переключается на `anthropic` автоматически. Модель по умолчанию — `claude-opus-5-5` (`ANTHROPIC_MODEL`). Перезапустите `python run.py`: в шапке появится имя модели.
 
 > Поставьте spend limit на ключ в Anthropic Console. Самые «дорогие» действия: прогон истории ITSM (397 вызовов) и анализ архива фото (42 вызова с картинками). Результаты кэшируются, повторный прогон тем же провайдером бесплатен.
 
@@ -128,7 +128,7 @@ Tesseract и шрифты уже внутри образа. Сборка и вс
 | Переменная | По умолчанию | Что делает |
 |---|---|---|
 | `LLM_PROVIDER` | `anthropic`, если есть ключ, иначе `mock` | `anthropic` / `openai` / `mock` |
-| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | —, `claude-sonnet-5-5` | Claude |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | —, `claude-opus-5-5` | Claude |
 | `OPENAI_BASE_URL`, `OPENAI_MODEL`, `OPENAI_API_KEY` | LM Studio на `:1234` | локальная модель |
 | `LLM_TIMEOUT` | 120 | таймаут вызова модели, сек |
 | `PORT`, `HOST` | 8000, 127.0.0.1 | где слушает сервер |

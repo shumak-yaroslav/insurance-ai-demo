@@ -31,7 +31,7 @@ DB_PATH = Path(os.environ.get("DEMO_DB", ROOT / "demo.sqlite3"))
 LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "mock")
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-opus-5-5")
 ANTHROPIC_BASE_URL = os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
 
 OPENAI_BASE_URL = os.environ.get("OPENAI_BASE_URL", "http://localhost:1234/v1")

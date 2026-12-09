@@ -174,11 +174,13 @@ def _damage_set() -> list[tuple[dict, str]]:
     return out
 
 
-def start_batch(actor: str) -> dict:
+def start_batch(actor: str, scope: str = "all") -> dict:
+    """scope "new": only photos uploaded in the demo (cheap, what a user wants after adding photos);
+    scope "all": also the reference archive (needed for the accuracy numbers)."""
     with _JOB_LOCK:
         if JOB["running"]:
             return dict(JOB)
-        items = _damage_set()
+        items = _damage_set() if scope != "new" else [(c, f"uploads/{p}") for c in _claims(UPLOADS) for p in c["photos"]]
         JOB.update(running=True, done=0, total=len(items), started=time.time(), finished=None, error=None)
 
     def run():
@@ -250,7 +252,14 @@ def report() -> dict:
                              "uploaded": g["rels"][0].startswith("uploads/"),
                              "sides": {k: {"severity": v["severity"], "parts": sorted(v["parts"])} for k, v in sides.items()}})
     n = sum(by_side.values())
-    return {"model": model, "job": dict(JOB), "analysed": n, "total": len(photos), "by_side": by_side,
+    pending = [{"claim_id": g["claim"]["claim_id"], "plate": g["claim"].get("plate"), "photos": g["rels"]}
+               for g in groups.values() if g["rels"][0].startswith("uploads/")
+               and not any(done.get(_sha(resolve(r))) for r in g["rels"])]
+    up = [p for p in photos if p["path"].startswith("uploads/")]
+    return {"model": model, "pending": pending,
+            "uploaded": {"total": len(up), "analysed": sum(1 for p in up if p["analysis"])},
+            "archive_analysed": sum(1 for p in photos if not p["path"].startswith("uploads/") and p["analysis"]),
+            "archive_total": sum(1 for p in photos if not p["path"].startswith("uploads/")), "job": dict(JOB), "analysed": n, "total": len(photos), "by_side": by_side,
             "by_severity": by_sev, "vehicles": vehicles, "photos": photos,
             "accuracy": {k: (round(v[0] / v[1], 3) if v[1] else None) for k, v in acc.items()},
             "labelled": acc["side"][1]}
