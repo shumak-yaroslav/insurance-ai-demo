@@ -284,6 +284,10 @@ async def photos_batch(req: Request):
     return _json(photos.start_batch(req.query_params.get("actor", "claims.analyst"), req.query_params.get("scope", "all")))
 
 
+async def photos_job(_: Request):
+    return _json(dict(photos.JOB))
+
+
 async def photos_inbox(_: Request):
     return _json({"claims": photos.inbox(), "archive": len(photos._archive_photos())})
 
@@ -540,6 +544,7 @@ routes = [
     Route("/api/meetings/{mid}", meeting),
     Route("/api/photos/report", photos_report),
     Route("/api/photos/batch", photos_batch, methods=["POST"]),
+    Route("/api/photos/job", photos_job),
     Route("/api/photos/inbox", photos_inbox),
     Route("/api/photos/upload", photos_upload, methods=["POST"]),
     Route("/api/photos/pair.png", photos_pair),

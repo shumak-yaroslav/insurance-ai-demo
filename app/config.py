@@ -23,7 +23,7 @@ _load_dotenv()
 
 SAMPLES_DIR = ROOT / "samples"
 POLICIES_DIR = ROOT / "policies"
-UPLOADS_DIR = ROOT / "uploads"
+UPLOADS_DIR = Path(os.environ.get("UPLOADS_DIR", ROOT / "uploads"))
 GENERATED_DIR = Path(os.environ.get("GENERATED_DIR", ROOT / "generated"))   # issued certificates
 DB_PATH = Path(os.environ.get("DEMO_DB", ROOT / "demo.sqlite3"))
 

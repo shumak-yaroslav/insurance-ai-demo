@@ -792,8 +792,8 @@ async function viewDamage() {
   const acc = r.accuracy, a = x => x == null ? "—" : Math.round(x * 100) + "%";
   const waiting = up.total - up.analysed;
   const status = j.running
-    ? `<div class="row" style="gap:10px"><span class="spin dark"></span><div><b>Reading photo ${Math.min(j.done + 1, j.total)} of ${j.total}…</b>
-        <div class="progress"><i style="width:${pct}%"></i></div><div class="hint">Please wait, the report appears below as soon as it is ready.</div></div></div>`
+    ? `<div class="row" style="gap:10px"><span class="spin dark"></span><div><b id="dmgStep">Reading photo ${Math.min(j.done + 1, j.total)} of ${j.total}…</b>
+        <div class="progress"><i id="dmgBar" style="width:${pct}%"></i></div><div class="hint">Please wait, the report appears below as soon as it is ready.</div></div></div>`
     : j.error ? `<div><b style="color:var(--bad)">Something went wrong</b><div class="hint">${esc(j.error)}</div></div>`
     : waiting ? `<div><b>${waiting} photo${waiting > 1 ? "s" : ""} added, not read yet</b><div class="hint">Press “Analyse the photos” to read them.</div></div>`
     : up.total ? `<div><b>✓ All ${up.total} photo${up.total > 1 ? "s" : ""} analysed</b><div class="hint">model <span class="mono">${esc(r.model)}</span></div></div>`
@@ -804,7 +804,7 @@ async function viewDamage() {
       <div class="row"><input id="dmgPlate" placeholder="plate (optional)" style="width:130px"><label class="btn" id="dmgPick">Choose photos<input type="file" accept="${PHOTO_PICK}" multiple hidden onchange="uploadDamage([...this.files])"></label></div></div>
     <div class="card row" style="margin-top:14px;justify-content:space-between">${status}
       ${up.total ? `<button class="btn primary" id="batchBtn" onclick="runBatch('new')" ${j.running || !waiting ? "disabled" : ""}>Analyse the photos</button>` : ""}</div>`;
-  if (j.running) setTimeout(() => { if (location.hash.startsWith("#/damage")) viewDamage(); }, 700);
+  if (j.running) pollDamage();
   const wait = (r.pending || []).map(v => `<div class="card vcard"><div style="min-width:0"><div class="row" style="justify-content:space-between"><b>${esc(v.claim_id)}</b>${pill(j.running ? "reading…" : "waiting", "p-info")}</div>
       <div class="hint"><span class="mono">${esc(v.plate || "no plate")}</span> · ${v.photos.length} photo${v.photos.length > 1 ? "s" : ""}</div>
       <div class="thumbs">${v.photos.map(p => `<img src="${thumb(p, 160)}" loading="lazy">`).join("")}</div></div></div>`).join("");
@@ -826,6 +826,21 @@ async function viewDamage() {
       <table style="margin-top:6px"><tbody>${Object.entries(v.sides).map(([s, x]) => `<tr><td style="width:56px">${esc(s)}</td><td>${pill(x.severity, SEV_PILL[x.severity])}</td><td class="hint">${esc(x.parts.join(", ") || "—")}</td></tr>`).join("")}</tbody></table>
       <div class="thumbs">${v.photos.map(p => `<img src="${thumb(p, 160)}" loading="lazy" onclick="zoom('/api/photos/file/${p}')">`).join("")}</div></div></div>`).join("");
   $("#main").innerHTML = head + pendingBlock + dist + `<h2>Damage by vehicle <span class="count">${r.vehicles.length}</span></h2>${sevLegend()}<div class="vgrid">${veh}</div>` + refBlock;
+}
+let _dmgPoll = null;
+function pollDamage() {   // light status call every 2 s; the full report is loaded once, when the job ends
+  if (_dmgPoll) return;
+  _dmgPoll = setInterval(async () => {
+    if (!location.hash.startsWith("#/damage")) { clearInterval(_dmgPoll); _dmgPoll = null; return; }
+    try {
+      const j = await api("/api/photos/job");
+      if (j.running) {
+        const s = $("#dmgStep"), b = $("#dmgBar");
+        if (s) s.textContent = `Reading photo ${Math.min(j.done + 1, j.total)} of ${j.total}…`;
+        if (b) b.style.width = (j.total ? Math.round(j.done / j.total * 100) : 0) + "%";
+      } else { clearInterval(_dmgPoll); _dmgPoll = null; viewDamage(); }
+    } catch (e) { clearInterval(_dmgPoll); _dmgPoll = null; }
+  }, 2000);
 }
 async function uploadDamage(files) {
   if (!files.length) return;
@@ -1067,7 +1082,7 @@ async function itsmFeedback(ok) {
 async function viewItsmKpi() {
   const [r, st] = await Promise.all([api("/api/itsm/report"), api("/api/itsm/stats")]);
   const j = r.job, f = r.forma4;
-  if (j.running) setTimeout(() => { if (location.hash === "#/itsm/kpi") viewItsmKpi(); }, 600);
+  if (j.running) setTimeout(() => { if (location.hash === "#/itsm/kpi") viewItsmKpi(); }, 2000);
   const dist = `<div class="card"><b>Ticket categories</b> <span class="hint">· ${r.tickets} tickets, ${fmtDate(r.period[0])} – ${fmtDate(r.period[1])} · bar = this history, ▏ = slide 19</span>
     <div class="bars">${r.distribution.map(d => `<div class="bar wide"><span>${esc(d.label)}</span><div style="position:relative"><i style="width:${d.share / 0.6 * 100}%;background:${d.automatable ? "#1f4e79" : "#9aa5b1"}"></i><u style="left:${d.slide_share / 0.6 * 100}%"></u></div><b>${Math.round(d.share * 100)}%</b><span class="hint">${esc(ROUTE_LABEL(d.route))}</span></div>`).join("")}</div>
     <div class="legend"><span style="display:inline-block;width:10px;height:10px;background:#1f4e79;border-radius:2px"></span> automatable · <span style="display:inline-block;width:10px;height:10px;background:#9aa5b1;border-radius:2px"></span> to people (IT, operations)</div></div>`;
