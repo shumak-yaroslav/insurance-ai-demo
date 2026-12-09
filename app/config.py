@@ -42,9 +42,6 @@ LLM_TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "120"))
 
 # Public deployment
 DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "")          # empty = no login (local use)
-# Incoming-case samples (applications, claims, transcripts, drafts) are NOT listed by default: the presenter uploads
-# files, e.g. from the downloadable sample pack. Set PRELOAD_SAMPLES=true to list them as ready-made cases again.
-PRELOAD_SAMPLES = os.environ.get("PRELOAD_SAMPLES", "false").lower() in ("1", "true", "yes")
 ALLOW_UPLOADS = os.environ.get("ALLOW_UPLOADS", "true").lower() in ("1", "true", "yes")
 
 # OCR resolution for scans and photos; lower it on small instances (Render free: 200)

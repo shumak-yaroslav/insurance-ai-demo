@@ -1,0 +1,68 @@
+id,created,insurer,subject,body,category,resolved_minutes
+ITSM-26001,2026-09-01T09:13,Qala Sığorta,Çap düyməsi işləmir,"Sistemdə problem var, zəhmət olmasa baxın.",system,108
+ITSM-26007,2026-09-02T13:36,Qala Sığorta,Forma 4 request,Need Forma 4 for at-fault vehicle 69NC468.,forma4,78
+ITSM-26013,2026-09-03T13:14,Pasha-Demo Sığorta,Ünvanda düzəliş,"Müqavilə MS8951741: sığortalının ünvanında səhv var, düzəliş edin.",contract,78
+ITSM-26019,2026-09-04T18:16,Pasha-Demo Sığorta,Forma 4,Forma 4 göndərə bilərsiniz? DQN 98LE236,forma4,215
+ITSM-26025,2026-09-05T17:27,Ultra Sığorta,Forma 4 sorğusu 47MX873,"Zərərvuran avtomobil 47MX873, forma 4 lazımdır, təcili.",forma4,250
+ITSM-26031,2026-09-06T15:17,Qala Sığorta,Marka model əlavə: Toyota Prius,"Siyahıda Toyota Prius yoxdur, əlavə edin. VIN sənədi əlavə olunub.",make_model,293
+ITSM-26037,2026-09-07T14:19,Mega Sığorta,Forma 4 request,Need Forma 4 for at-fault vehicle 62MU792.,forma4,137
+ITSM-26043,2026-09-09T13:06,Ultra Sığorta,Forma 4 sorğusu 83LK369,"Zərərvuran avtomobil 83LK369, forma 4 lazımdır, təcili.",forma4,233
+ITSM-26049,2026-09-10T16:27,Günəş Sığorta,Məhkəməyə təqdim üçün məktub,Məhkəməyə təqdim etmək üçün sığorta hadisəsi barədə məktub lazımdır.,users_letters,2155
+ITSM-26055,2026-09-12T11:33,Pasha-Demo Sığorta,Forma 4,Forma 4 göndərə bilərsiniz? DQN 75PV260,forma4,278
+ITSM-26061,2026-09-13T11:33,Ultra Sığorta,Forma 4 lazımdır,"Salam. Forma 4 lazımdır, zərərvuran DQN 98VN743.",forma4,129
+ITSM-26067,2026-09-14T12:22,Xəzər Sığorta,Sistem yavaş işləyir,"Sistemdə problem var, zəhmət olmasa baxın.",system,62
+ITSM-26073,2026-09-15T12:57,Günəş Sığorta,Etibarnamə xətası,Etibarnamə nömrəsi 853302 daxil edəndə xəta çıxır: 'etibarnamə tapılmadı'.,poa,197
+ITSM-26079,2026-09-16T12:13,Ultra Sığorta,Forma 4 sorğusu 27RC593,"Zərərvuran avtomobil 27RC593, forma 4 lazımdır, təcili.",forma4,200
+ITSM-26085,2026-09-17T08:39,Xəzər Sığorta,Forma 4 lazımdır 15VZ906,"Salam. Forma 4 lazımdır, zərərvuran DQN 15VZ906, zərərçəkən DQN 34FK402, hadisə tarixi 10.08.2026.",forma4,42
+ITSM-26091,2026-09-18T18:22,Mega Sığorta,Forma 4 request,Need Forma 4 for at-fault vehicle 47KR757.,forma4,264
+ITSM-26097,2026-09-20T12:54,Xəzər Sığorta,Forma 4 lazımdır,"Salam. Forma 4 lazımdır, zərərvuran DQN 33ST246.",forma4,234
+ITSM-26103,2026-09-22T09:08,Günəş Sığorta,Forma 4,Forma 4 göndərə bilərsiniz? DQN 78VV136,forma4,150
+ITSM-26109,2026-09-22T17:25,Pasha-Demo Sığorta,Etibarnamə xətası,Etibarnamə nömrəsi 677414 daxil edəndə xəta çıxır: 'etibarnamə tapılmadı'.,poa,59
+ITSM-26115,2026-09-23T15:17,Xəzər Sığorta,Forma 4 lazımdır,"Salam. Forma 4 lazımdır, zərərvuran DQN 27US590.",forma4,155
+ITSM-26121,2026-09-25T08:32,Atlas Sığorta,Forma 4 lazımdır,"Salam. Forma 4 lazımdır, zərərvuran DQN 70LH565.",forma4,281
+ITSM-26127,2026-09-26T08:19,Nova Sığorta,Forma 4 request,Need Forma 4 for at-fault vehicle 35HB482.,forma4,56
+ITSM-26133,2026-09-27T11:00,Günəş Sığorta,Çap düyməsi işləmir,"Sistemdə problem var, zəhmət olmasa baxın.",system,258
+ITSM-26139,2026-09-29T09:10,Xəzər Sığorta,Forma 4,Forma 4 göndərə bilərsiniz? DQN 71CK578,forma4,110
+ITSM-26145,2026-09-30T13:51,Mega Sığorta,Forma 4 request,Need Forma 4 for at-fault vehicle 77EG621.,forma4,73
+ITSM-26151,2026-10-01T16:51,Xəzər Sığorta,Forma 4,Forma 4 göndərə bilərsiniz? DQN 42XB631,forma4,152
+ITSM-26157,2026-10-02T18:05,Pasha-Demo Sığorta,Ünvanda düzəliş,"Müqavilə MS3374460: sığortalının ünvanında səhv var, düzəliş edin.",contract,92
+ITSM-26163,2026-10-04T11:45,Nova Sığorta,Forma 4 sorğusu,"Zərərvuran 29KS347, zərərçəkən 51RH509, 01.07.2026 tarixli hadisə üzrə forma 4 göndərin.",forma4,214
+ITSM-26169,2026-10-04T16:44,Günəş Sığorta,Etibarnamə qeydə alınmır,Etibarnamə nömrəsi 950012 daxil edəndə xəta çıxır: 'etibarnamə tapılmadı'.,poa,112
+ITSM-26175,2026-10-05T15:25,Qala Sığorta,Forma 4 sorğusu 45SY134,"Zərərvuran avtomobil 45SY134, forma 4 lazımdır, təcili.",forma4,117
+ITSM-26181,2026-10-06T15:33,Qala Sığorta,Forma 4 sorğusu 96KF679,"Zərərvuran avtomobil 96KF679, forma 4 lazımdır, təcili.",forma4,286
+ITSM-26187,2026-10-07T15:00,Pasha-Demo Sığorta,İnteqrasiya xətası: texniki baxış,"Texniki baxış məlumatı inteqrasiyadan gəlmir, sahə boş qalır.",system,311
+ITSM-26193,2026-10-08T12:59,Günəş Sığorta,Marka model əlavə: Geely Monjaro,"Siyahıda Geely Monjaro yoxdur, əlavə edin. VIN sənədi əlavə olunub.",make_model,349
+ITSM-26199,2026-10-10T11:47,Mega Sığorta,Forma 4 12EL237 / 13DN194,"Hello, please send Forma 4: at-fault plate 12EL237, injured plate 13DN194, accident date 22.06.2026.",forma4,173
+ITSM-26205,2026-10-11T12:36,Qala Sığorta,STƏ əmsalının hesablanması,"Sürücü üçün STƏ əmsalı səhv hesablanıb, DQN 96UX345. Yoxlayın.",ste,233
+ITSM-26211,2026-10-13T17:40,Pasha-Demo Sığorta,DQN dəyişikliyi,"Müqavilə MS1838221 üzrə DQN dəyişdirilməlidir: köhnə 98NN538, yeni 24EA763.",contract,113
+ITSM-26217,2026-10-16T10:24,Qala Sığorta,Marka model əlavə: Chery Tiggo 7,"Siyahıda Chery Tiggo 7 yoxdur, əlavə edin. VIN sənədi əlavə olunub.",make_model,583
+ITSM-26223,2026-10-17T13:57,Xəzər Sığorta,Marka model əlavə: Kia K5,"Siyahıda Kia K5 yoxdur, əlavə edin. VIN sənədi əlavə olunub.",make_model,92
+ITSM-26229,2026-10-19T08:56,Qala Sığorta,Forma 4 sorğusu 98AZ916,"Zərərvuran avtomobil 98AZ916, forma 4 lazımdır, təcili.",forma4,62
+ITSM-26235,2026-10-20T13:09,Atlas Sığorta,Müddətə görə ləğv,"Müqavilə MS2743941 müddətə görə ləğv edilməlidir, sistem icazə vermir.",contract,179
+ITSM-26241,2026-10-21T10:42,Mega Sığorta,Forma 4 request,Need Forma 4 for at-fault vehicle 42XZ688.,forma4,94
+ITSM-26247,2026-10-22T10:33,Pasha-Demo Sığorta,Forma 4 sorğusu 29YE127,"Zərərvuran avtomobil 29YE127, forma 4 lazımdır, təcili.",forma4,109
+ITSM-26253,2026-10-23T17:44,Xəzər Sığorta,Forma 4 sorğusu 20GM606,"Zərərvuran avtomobil 20GM606, forma 4 lazımdır, təcili.",forma4,51
+ITSM-26259,2026-10-26T11:56,Nova Sığorta,Forma 4 lazımdır,"Salam. Forma 4 lazımdır, zərərvuran DQN 18GM222.",forma4,67
+ITSM-26265,2026-10-28T13:31,Atlas Sığorta,Forma 4,Forma 4 göndərə bilərsiniz? DQN 70BX197,forma4,84
+ITSM-26271,2026-10-30T16:40,Atlas Sığorta,Forma 4 sorğusu,"Zərərvuran 65FD800, zərərçəkən 17MF761, 09.09.2026 tarixli hadisə üzrə forma 4 göndərin.",forma4,202
+ITSM-26277,2026-11-01T14:57,Günəş Sığorta,Yeni istifadəçinin əlavə edilməsi,"Yeni əməkdaş Tural B. üçün istifadəçi yaradın, rol: agent.",users_letters,344
+ITSM-26283,2026-11-02T18:59,Mega Sığorta,Ünvanda düzəliş,"Müqavilə MS3681162: sığortalının ünvanında səhv var, düzəliş edin.",contract,88
+ITSM-26289,2026-11-04T13:25,Xəzər Sığorta,Forma 4 89DD138 / 26TM711,"Hello, please send Forma 4: at-fault plate 89DD138, injured plate 26TM711, accident date 08.06.2026.",forma4,76
+ITSM-26295,2026-11-05T11:23,Atlas Sığorta,Forma 4 lazımdır 45DG336,"Salam. Forma 4 lazımdır, zərərvuran DQN 45DG336, zərərçəkən DQN 10CR761, hadisə tarixi 10.09.2026.",forma4,136
+ITSM-26301,2026-11-06T16:44,Qala Sığorta,STƏ əmsalının hesablanması,"Sürücü üçün STƏ əmsalı səhv hesablanıb, DQN 31JV167. Yoxlayın.",ste,145
+ITSM-26307,2026-11-09T08:49,Qala Sığorta,Forma 4 lazımdır,"Salam. Forma 4 lazımdır, zərərvuran DQN 63LU475.",forma4,248
+ITSM-26313,2026-11-10T18:32,Atlas Sığorta,Forma 4,Forma 4 göndərə bilərsiniz? DQN 83BY724,forma4,73
+ITSM-26319,2026-11-12T14:02,Nova Sığorta,Forma 4,Forma 4 göndərə bilərsiniz? DQN 48AE458,forma4,91
+ITSM-26325,2026-11-13T17:37,Günəş Sığorta,Forma 4 request,Need Forma 4 for at-fault vehicle 78CS487.,forma4,169
+ITSM-26331,2026-11-14T17:11,Pasha-Demo Sığorta,Forma 4 lazımdır,"Salam. Forma 4 lazımdır, zərərvuran DQN 70VC130.",forma4,237
+ITSM-26337,2026-11-16T16:04,Pasha-Demo Sığorta,Forma 4,Forma 4 göndərə bilərsiniz? DQN 73XF698,forma4,144
+ITSM-26343,2026-11-17T09:36,Pasha-Demo Sığorta,DƏİS də Xəta,DƏİS sorğusu cavab vermir: 504 Gateway Timeout.,system,380
+ITSM-26349,2026-11-18T09:40,Pasha-Demo Sığorta,DƏİS açılmır,"Səhər DƏİS işləmir, 504 xətası verir, müqavilə bağlaya bilmirik.",system,234
+ITSM-26355,2026-11-19T09:39,Xəzər Sığorta,DƏİS açılmır,DƏİS sorğusu cavab vermir: 504 Gateway Timeout.,system,82
+ITSM-26361,2026-11-20T08:17,Nova Sığorta,Forma 4 sorğusu 69RB380,"Zərərvuran avtomobil 69RB380, forma 4 lazımdır, təcili.",forma4,86
+ITSM-26367,2026-11-20T14:42,Ultra Sığorta,Forma 4 63KR281 / 51TS555,"Hello, please send Forma 4: at-fault plate 63KR281, injured plate 51TS555, accident date 04.07.2026.",forma4,152
+ITSM-26373,2026-11-22T10:51,Mega Sığorta,Müddətə görə ləğv,"Müqavilə MS7238161 müddətə görə ləğv edilməlidir, sistem icazə vermir.",contract,116
+ITSM-26379,2026-11-24T14:25,Günəş Sığorta,Forma 4 request,Need Forma 4 for at-fault vehicle 66XR313.,forma4,268
+ITSM-26385,2026-11-26T11:21,Atlas Sığorta,Müddətə görə ləğv,"Müqavilə MS1384334 müddətə görə ləğv edilməlidir, sistem icazə vermir.",contract,118
+ITSM-26391,2026-11-27T15:44,Günəş Sığorta,Forma 4 sorğusu 79XH143,"Zərərvuran avtomobil 79XH143, forma 4 lazımdır, təcili.",forma4,292
+ITSM-26397,2026-11-29T17:19,Mega Sığorta,Forma 4,Forma 4 göndərə bilərsiniz? DQN 54FN921,forma4,141

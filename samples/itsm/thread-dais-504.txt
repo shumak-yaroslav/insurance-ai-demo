@@ -1,0 +1,13 @@
+DƏİS 504 xətası
+[09:12] Rauf H.: DƏİS-də polis sorğusu göndərəndə 504 Gateway Timeout çıxır.
+[09:20] Service desk: Brauzer keşini təmizləyib yenidən cəhd edin.
+[09:31] Rauf H.: Təmizlədim, yenə 504. Başqa əməkdaşlarda da eynidir.
+[09:40] Service desk: IT L2-yə ötürülür.
+[10:05] R. Əliyev (IT L2): Gateway loglarında polis servisinə sorğular 30 saniyədən sonra kəsilir.
+[10:22] R. Əliyev (IT L2): Polis servisi tərəfində cavab müddəti 45 saniyəyə qədər artıb, səhər 09:00-10:30 pik vaxtıdır.
+[10:40] Rauf H.: Müqavilələr gecikir, nə vaxt düzələcək?
+[11:02] R. Əliyev (IT L2): Müvəqqəti həll: sorğunu 1-2 dəqiqədən sonra təkrar göndərin.
+[11:30] N. Hüseynova (IT L2): Gateway timeout 30 saniyədən 60 saniyəyə qaldırılması üçün dəyişiklik sorğusu açıldı: CHG-1182.
+[14:10] N. Hüseynova (IT L2): CHG-1182 sabah 08:00-da tətbiq olunacaq, təsdiq gözlənilir.
+[16:45] Rauf H.: Günortadan sonra işləyir, təşəkkürlər.
+[16:50] Service desk: Bilet açıq saxlanılır, CHG-1182 tətbiq olunandan sonra bağlanacaq.

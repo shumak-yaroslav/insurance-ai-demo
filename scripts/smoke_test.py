@@ -3,20 +3,21 @@
     python run.py                         # in one terminal
     python scripts/smoke_test.py          # in another; or --base http://127.0.0.1:8010
 
-It RESETS the demo first (clears decisions, certificates, uploads and the audit trail), downloads the sample pack
-and UPLOADS its files case by case, exactly as a presenter would, then compares the outcome with what the demo is
+It RESETS the demo first (clears decisions, certificates, uploads and the audit trail), reads its test files from samples/
+and UPLOADS them case by case, exactly as a presenter would, then compares the outcome with what the demo is
 meant to show. Exit code 0 = everything as expected.
 Checks marked [mock] only hold for LLM_PROVIDER=mock; with a real model they are reported, not enforced.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import io
 import json
 import re
 import sys
 import time
-import zipfile
+from pathlib import Path
 
 import requests
 from PIL import Image
@@ -29,6 +30,43 @@ def check(name: str, ok: bool, detail: str = "", soft: bool = False) -> None:
     print(f"  {mark:4}  {name}" + (f"  ({detail})" if detail else ""))
     if not ok and not soft:
         FAILS.append(name)
+
+
+def load_fixtures() -> dict[str, bytes]:
+    """Files the tests upload, read from samples/ on disk (the app itself ships no ready-made incoming cases)."""
+    S = Path(__file__).resolve().parent.parent / "samples"
+    out: dict[str, bytes] = {}
+    for cid, folder in (("A", "A-clean"), ("B", "B-plate-typo"), ("C", "C-wrong-file")):
+        d = S / f"case-{cid}"
+        for f in sorted(d.glob("*.pdf")):
+            out[f"01-02-documents/{folder}/{f.name}"] = f.read_bytes()
+        app = json.loads((d / "application.json").read_text(encoding="utf-8"))
+        text = "".join(f"  {k}: {v}\n" for k, v in app["form"].items()) + f"  policy_start: {app['policy_start']}\n"
+        out[f"01-02-documents/{folder}/README.txt"] = text.encode()
+    claims = json.loads((S / "photos/inbox/claims.json").read_text(encoding="utf-8"))
+    lines = []
+    for c in claims:
+        for ph in c["photos"]:
+            out[f"03-duplicate-photos/{ph}"] = (S / "photos/inbox" / ph).read_bytes()
+            lines.append(f"{ph}: plate {c['plate']}\n")
+    out["03-duplicate-photos/README.txt"] = "".join(lines).encode()
+    for c in json.loads((S / "photos/archive/claims.json").read_text(encoding="utf-8"))[:4]:
+        for ph in c["photos"]:
+            out[f"04-damage-photos/{ph}"] = (S / "photos/archive" / ph).read_bytes()
+    tk = json.loads((S / "itsm/tickets.json").read_text(encoding="utf-8"))
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["id", "created", "insurer", "subject", "body", "category", "resolved_minutes"])
+    for t in tk[::6]:
+        w.writerow([t["id"], t["created"], t["insurer"], t["subject"], t["body"], t["category"], t["resolved_minutes"]])
+    out["05-itsm/tickets-export-short.csv"] = buf.getvalue().encode()
+    th = next(t for t in tk if t.get("thread"))
+    out["05-itsm/thread-dais-504.txt"] = (f"{th['subject']}\n" + "".join(f"[{m['at']}] {m['who']}: {m['text']}\n" for m in th["thread"])).encode()
+    for f in sorted((S / "meetings").glob("*.vtt")):
+        out[f"06-meetings/{f.name}"] = f.read_bytes()
+    for f in sorted((S / "acts/drafts").glob("*.txt")):
+        out[f"07-legal/{f.name}"] = f.read_bytes()
+    return out
 
 
 def main() -> int:
@@ -54,16 +92,14 @@ def main() -> int:
     check("OCR (tesseract) available", bool(st.get("ocr")), "brew install tesseract", soft=True)
     check("reset", post("/api/reset").json().get("ok") is True)
 
-    print("== sample pack")
-    z = get("/api/samples.zip")
-    check("sample pack downloads", z.status_code == 200 and z.content[:2] == b"PK", f"{len(z.content) // 1024} KB")
-    pack = zipfile.ZipFile(io.BytesIO(z.content))
-    rd = lambda n: pack.read(n)
-    names = pack.namelist()
-    check("pack has all six folders", all(any(n.startswith(f) for n in names) for f in
-          ("01-02-documents/", "03-duplicate-photos/", "04-damage-photos/", "05-itsm/", "06-meetings/", "07-legal/")))
+    print("== test files")
+    fixtures = load_fixtures()
+    names = list(fixtures)
+    rd = lambda n: fixtures[n]
+    check("fixtures found in samples/", len(fixtures) > 30, f"{len(fixtures)} files")
     check("nothing is pre-loaded", not get("/api/applications").json()["applications"] and not get("/api/meetings").json()["meetings"]
           and not get("/api/legal/drafts").json()["drafts"] and not get("/api/photos/inbox").json()["claims"])
+    check("no example or sample-pack endpoints", get("/api/samples.zip").status_code == 404 and post("/api/examples/A").status_code in (404, 405))
 
     print("== 01 · 02 documents → certificate (uploaded)")
     slot_of = lambda f: "id_card" if re.match(r"(id_card|electricity_bill)", f) else \
@@ -170,7 +206,7 @@ def main() -> int:
     check("[mock] classification accuracy", (r.get("accuracy") or 0) >= 0.99, str(r.get("accuracy")), soft=not mock)
     rc = get("/api/itsm/agent/recurring").json()["clusters"]
     check("recurring incident: 11 × DƏİS 504", bool(rc) and rc[0]["tickets"] == 11, rc and f"{rc[0]['tickets']} tickets")
-    # a pasted thread (the file from the pack)
+    # a pasted thread
     raw = rd("05-itsm/thread-dais-504.txt").decode().split("\n", 1)
     t = post("/api/itsm/agent/threads", json={"subject": raw[0], "text": raw[1]}).json()
     check("pasted thread parsed (12 messages)", t.get("messages") == 12, str(t))

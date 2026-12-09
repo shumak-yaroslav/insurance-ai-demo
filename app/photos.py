@@ -411,7 +411,7 @@ def pair_image(rel: str, arel: str) -> bytes:
 
 
 def _claim_folders() -> list[tuple[Path, str]]:
-    return ([(INBOX, "inbox")] if config.PRELOAD_SAMPLES else []) + [(UPLOADS, "uploads")]
+    return [(UPLOADS, "uploads")]
 
 
 def inbox() -> list[dict]:

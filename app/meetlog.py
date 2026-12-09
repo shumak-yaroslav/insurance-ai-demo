@@ -17,7 +17,6 @@ from pathlib import Path
 
 from . import config, llm, registry
 
-SAMPLES = config.SAMPLES_DIR / "meetings"
 UPLOADS = config.UPLOADS_DIR / "meetings"
 ALLOWED = {".vtt", ".txt"}
 MAX_BYTES = 2 * 1024 * 1024
@@ -111,8 +110,8 @@ def parse(text: str) -> dict:
 def list_meetings() -> list[dict]:
     rows = {r["id"]: r for r in _rows()}
     out = []
-    for src, folder in (("sample", SAMPLES), ("upload", UPLOADS)):
-        if not folder.exists() or (src == "sample" and not config.PRELOAD_SAMPLES):
+    for src, folder in (("upload", UPLOADS),):
+        if not folder.exists():
             continue
         for f in sorted(folder.iterdir()):
             if f.suffix.lower() in ALLOWED:
@@ -126,7 +125,7 @@ def list_meetings() -> list[dict]:
 
 def _path(mid: str) -> Path:
     src, _, name = mid.partition(":")
-    folder = {"sample": SAMPLES, "upload": UPLOADS}.get(src)
+    folder = {"upload": UPLOADS}.get(src)
     if folder is None:
         raise KeyError(mid)
     p = (folder / name).resolve()

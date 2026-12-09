@@ -20,7 +20,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
-from . import samplepack, certificate, config, intake, itsm, legal, llm, meetlog, photos, pipeline, registry
+from . import certificate, config, intake, itsm, legal, llm, meetlog, photos, pipeline, registry
 
 STATIC = config.ROOT / "app" / "static"
 
@@ -76,7 +76,7 @@ async def index(_: Request):
 
 
 async def status(_: Request):
-    return _json({"llm": llm.provider_info(), "ocr": intake.HAS_TESSERACT, "uploads": config.ALLOW_UPLOADS, "preload": config.PRELOAD_SAMPLES,
+    return _json({"llm": llm.provider_info(), "ocr": intake.HAS_TESSERACT, "uploads": config.ALLOW_UPLOADS,
                   "analyzer_version": config.ANALYZER_VERSION, "policies": [pipeline.policy()["version"]]})
 
 
@@ -188,54 +188,6 @@ async def staged_preview(req: Request):
         return _json({"error": "not found"}, 404)
     except Exception as e:
         return _err(e, 422)
-
-
-async def examples(_: Request):
-    return _json({"examples": pipeline.examples()})
-
-
-async def example_other(req: Request):
-    """One-click examples for the other cases: the same files as the sample pack, loaded as if uploaded."""
-    kind, name = req.path_params["kind"], req.path_params["name"]
-    S = config.SAMPLES_DIR
-    try:
-        if kind == "photo":
-            claims = {c["claim_id"][-4:]: c for c in json.loads((S / "photos/inbox/claims.json").read_text(encoding="utf-8"))}
-            c = claims[name]
-            f = c["photos"][0]
-            return _json(photos.save_upload(f, (S / "photos/inbox" / f).read_bytes(), c["plate"]))
-        if kind == "damage":    # four vehicles from the archive, one claim each
-            arch = json.loads((S / "photos/archive/claims.json").read_text(encoding="utf-8"))
-            made = []
-            for c in arch[:4]:
-                cid = ""
-                for f in c["photos"]:
-                    cid = photos.save_upload(f, (S / "photos/archive" / f).read_bytes(), c["plate"], cid)["claim_id"]
-                made.append(cid)
-            return _json({"claims": made})
-        if kind == "meeting":
-            f = {"steering": "document-ai-pilot-steering.vtt", "backlog": "claims-backlog-weekly.vtt"}[name]
-            return _json(meetlog.save_upload(f, (S / "meetings" / f).read_bytes()))
-        if kind == "legal":
-            f = {"decision-47": "draft-decision-47.txt", "rule-cm-03": "draft-rule-cm-03.txt"}[name]
-            return _json(legal.save_draft((S / "acts/drafts" / f).read_text(encoding="utf-8")))
-        if kind == "tickets":
-            return _json(await run_in_threadpool(itsm.save_tickets, "example.csv", samplepack.tickets_csv_short().encode("utf-8")))
-        if kind == "thread":
-            raw = samplepack.thread_text().split("\n", 1)
-            return _json(itsm.save_thread(raw[1], raw[0]))
-    except (KeyError, FileNotFoundError) as e:
-        return _err(e, 404)
-    except ValueError as e:
-        return _err(e, 400)
-    return _json({"error": "unknown example"}, 404)
-
-
-async def example_stage(req: Request):
-    try:
-        return _json(await run_in_threadpool(pipeline.stage_example, req.path_params["cid"]))
-    except KeyError as e:
-        return _err(e, 404)
 
 
 async def prefill(req: Request):
@@ -523,27 +475,11 @@ async def itsm_thread_paste(req: Request):
         return _err(e, 400)
 
 
-async def sample_pack(_: Request):
-    return Response(await run_in_threadpool(samplepack.build), media_type="application/zip",
-                    headers={"content-disposition": 'attachment; filename="insurance-ai-demo-samples.zip"'})
-
-
 async def itsm_recurring(_: Request):
     return _json({"clusters": await run_in_threadpool(itsm.recurring)})
 
 
 # ---------------------------------------------------------------- shared
-async def run_all(req: Request):
-    actor = req.query_params.get("actor", "operator")
-    out = {"applications": {}, "errors": []}
-    for cid in pipeline.case_dirs():
-        try:
-            out["applications"][cid] = (await heavy(pipeline.process_case, cid, actor))["decision"]["outcome"]
-        except Exception as e:
-            out["errors"].append(f"application {cid}: {e}")
-    return _json(out)
-
-
 def _reset():
     registry.init(reset=True)
     meetlog.init()
@@ -584,7 +520,6 @@ routes = [
     Route("/", index),
     Route("/healthz", healthz),
     Route("/api/status", status),
-    Route("/api/run-all", run_all, methods=["POST"]),
     Route("/api/reset", reset, methods=["POST"]),
     Route("/api/applications", applications),
     Route("/api/applications/new", create_application, methods=["POST"]),
@@ -597,9 +532,6 @@ routes = [
     Route("/api/upload", upload, methods=["POST"]),
     Route("/api/staged/{token}/preview.png", staged_preview),
     Route("/api/prefill", prefill, methods=["POST"]),
-    Route("/api/examples", examples),
-    Route("/api/examples/{kind}/{name}", example_other, methods=["POST"]),
-    Route("/api/examples/{cid}", example_stage, methods=["POST"]),
     Route("/api/meetings", meetings),
     Route("/api/meetings/upload", meeting_upload, methods=["POST"]),
     Route("/api/meetings/{mid}/draft", meeting_draft, methods=["POST"]),
@@ -629,7 +561,6 @@ routes = [
     Route("/api/itsm/tickets/builtin", itsm_tickets_builtin, methods=["POST"]),
     Route("/api/itsm/agent/threads", itsm_threads),
     Route("/api/itsm/agent/threads", itsm_thread_paste, methods=["POST"]),
-    Route("/api/samples.zip", sample_pack),
     Route("/api/itsm/report", itsm_report),
     Route("/api/itsm/forma4/{name}.zip", itsm_forma4),
     Route("/api/itsm/agent/summary/{tid}", itsm_summary),

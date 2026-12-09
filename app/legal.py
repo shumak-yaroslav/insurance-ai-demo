@@ -66,7 +66,7 @@ def parse_draft(text: str, fallback_title: str = "Draft") -> dict:
 
 
 def _draft_files() -> list[tuple[str, Path, str]]:
-    out = [(p.stem, p, "sample") for p in sorted(DRAFTS.glob("*.txt"))] if config.PRELOAD_SAMPLES else []
+    out = []
     if UPLOADS.exists():
         out += [(p.stem, p, "upload") for p in sorted(UPLOADS.glob("*.txt"))]
     return out

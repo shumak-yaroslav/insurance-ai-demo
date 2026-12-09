@@ -22,8 +22,6 @@ def policy() -> dict:
 
 def case_dirs() -> dict[str, Path]:
     out = {}
-    if config.PRELOAD_SAMPLES:
-        out = {p.name.split("-", 1)[1]: p for p in sorted(config.SAMPLES_DIR.glob("case-*")) if p.is_dir()}
     if config.UPLOADS_DIR.exists():
         out.update({p.name.split("-", 1)[1]: p for p in sorted(config.UPLOADS_DIR.glob("app-*")) if p.is_dir()})
     return out
@@ -110,36 +108,6 @@ def save_upload(filename: str, data: bytes) -> dict:
     token = f"{uuid.uuid4().hex[:10]}_{name}"
     (STAGING / token).write_bytes(data)
     return {"token": token, "name": name, "size": len(data)}
-
-
-EXAMPLES = {
-    "A": "Everything matches",
-    "B": "A typo in the plate number",
-    "C": "The wrong document",
-}
-
-
-def examples() -> list[dict]:
-    out = []
-    for cid, label in EXAMPLES.items():
-        f = config.SAMPLES_DIR / f"case-{cid}" / "application.json"
-        if f.exists():
-            out.append({"id": cid, "label": label, "name": json.loads(f.read_text(encoding="utf-8"))["form"]["policyholder_name"]})
-    return out
-
-
-def stage_example(cid: str) -> dict:
-    """One-click example: stage the sample documents as if the applicant had uploaded them, and return what the
-    applicant 'typed' in the form (for B that includes the plate typo)."""
-    if cid not in EXAMPLES:
-        raise KeyError(cid)
-    folder = config.SAMPLES_DIR / f"case-{cid}"
-    app = json.loads((folder / "application.json").read_text(encoding="utf-8"))
-    files, names = {}, {}
-    for slot, fname in app["documents"].items():
-        r = save_upload(fname, (folder / fname).read_bytes())
-        files[slot], names[slot] = r["token"], r["name"]
-    return {"files": files, "names": names, "form": app["form"], "policy_start": app["policy_start"]}
 
 
 def _staged(token: str) -> Path:

@@ -242,12 +242,27 @@ KB = [
 ]
 
 
+def write_upload_files(tickets):
+    """Files a presenter can upload in the app: a ticket export (CSV) and one ticket thread (text)."""
+    import csv
+
+    with (OUT / "tickets-export-short.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "created", "insurer", "subject", "body", "category", "resolved_minutes"])
+        for t in tickets[::6]:
+            w.writerow([t["id"], t["created"], t["insurer"], t["subject"], t["body"], t["category"], t["resolved_minutes"]])
+    th = next(t for t in tickets if t.get("thread"))
+    (OUT / "thread-dais-504.txt").write_text(f"{th['subject']}\n" + "".join(
+        f"[{m['at']}] {m['who']}: {m['text']}\n" for m in th["thread"]), encoding="utf-8")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     requests = make_forma4()
     tickets = make_tickets(requests)
     (OUT / "tickets.json").write_text(json.dumps(tickets, indent=1, ensure_ascii=False), encoding="utf-8")
     (OUT / "kb.json").write_text(json.dumps(KB, indent=1, ensure_ascii=False), encoding="utf-8")
+    write_upload_files(tickets)
     from collections import Counter
     print(len(tickets), Counter(t["category"] for t in tickets))
 
