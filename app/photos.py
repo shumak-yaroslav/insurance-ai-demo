@@ -25,7 +25,8 @@ from .intake import dhash, hamming
 
 ROOT = config.SAMPLES_DIR / "photos"
 ARCHIVE, INBOX = ROOT / "archive", ROOT / "inbox"
-UPLOADS = config.UPLOADS_DIR / "photos"
+UPLOADS = config.UPLOADS_DIR / "photos"                # new claims uploaded in the demo
+UARCHIVE = config.UPLOADS_DIR / "photos-archive"       # uploaded claims the presenter added to the archive
 ALLOWED = {".jpg", ".jpeg", ".png"}
 SIDES = ["front", "rear", "left", "right", "roof", "other"]
 SEVERITIES = ["none", "minor", "moderate", "severe"]
@@ -69,15 +70,34 @@ def _labels() -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
+_SHA_LABELS: dict | None = None
+
+
+def _label_for(rel: str, path: Path | None = None) -> dict | None:
+    """Ground truth for a photo: by its path in the sample archive, or by content hash, so that a downloaded
+    sample photo that the presenter uploads is recognised by the offline mock like the original."""
+    global _SHA_LABELS
+    lab = _labels().get(rel)
+    if lab or path is None:
+        return lab
+    if _SHA_LABELS is None:
+        _SHA_LABELS = {}
+        for r, v in _labels().items():
+            f = ROOT / r
+            if f.is_file():
+                _SHA_LABELS[hashlib.sha256(f.read_bytes()).hexdigest()] = v
+    return _SHA_LABELS.get(hashlib.sha256(path.read_bytes()).hexdigest())
+
+
 def _claims(folder: Path) -> list[dict]:
     p = folder / "claims.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
 
 
 def resolve(rel: str) -> Path:
-    """'archive/x.jpg', 'inbox/x.jpg' or 'uploads/x.jpg' -> a path inside the photo folders only."""
+    """'archive/x.jpg', 'inbox/x.jpg', 'uploads/x.jpg' or 'uparchive/x.jpg' -> a path inside the photo folders only."""
     folder_name, _, name = rel.partition("/")
-    folder = {"archive": ARCHIVE, "inbox": INBOX, "uploads": UPLOADS}.get(folder_name)
+    folder = {"archive": ARCHIVE, "inbox": INBOX, "uploads": UPLOADS, "uparchive": UARCHIVE}.get(folder_name)
     if folder is None:
         raise KeyError(rel)
     p = (folder / name).resolve()
@@ -95,9 +115,19 @@ def _png(path: Path, max_px=1024) -> bytes:
     return buf.getvalue()
 
 
+_SHA: dict[tuple, str] = {}
+
+
+def _sha(path: Path) -> str:
+    key = (str(path), path.stat().st_mtime_ns)
+    if key not in _SHA:
+        _SHA[key] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return _SHA[key]
+
+
 def describe(rel: str) -> dict:
     path = resolve(rel)
-    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    sha = _sha(path)
     info = llm.provider_info()
     model = f"{info['provider']}:{info['model']}"
     init()
@@ -107,7 +137,7 @@ def describe(rel: str) -> dict:
         return json.loads(r["result"])
 
     def mock():
-        lab = _labels().get(rel)
+        lab = _label_for(rel, path)
         if not lab:   # offline mode cannot see an unlabelled photo: say so instead of guessing
             return {"side": "other", "parts": [], "severity": "none", "plate": None, "colour": None, "_unread": True}
         return {"side": lab["side"], "parts": lab["parts"], "severity": lab["severity"],
@@ -132,14 +162,23 @@ _JOB_LOCK = threading.Lock()
 
 
 def _archive_photos() -> list[tuple[dict, str]]:
-    return [(c, f"archive/{p}") for c in _claims(ARCHIVE) for p in c["photos"]]
+    """Reference archive that new photos are checked against: the sample archive plus anything added in the demo."""
+    return [(c, f"{pre}/{p}") for folder, pre in ((ARCHIVE, "archive"), (UARCHIVE, "uparchive"))
+            for c in _claims(folder) for p in c["photos"]]
+
+
+def _damage_set() -> list[tuple[dict, str]]:
+    """Everything the damage report covers: the archive plus claims uploaded in the demo, as (claim, rel)."""
+    out = _archive_photos()
+    out += [(c, f"uploads/{p}") for c in _claims(UPLOADS) for p in c["photos"]]
+    return out
 
 
 def start_batch(actor: str) -> dict:
     with _JOB_LOCK:
         if JOB["running"]:
             return dict(JOB)
-        items = _archive_photos()
+        items = _damage_set()
         JOB.update(running=True, done=0, total=len(items), started=time.time(), finished=None, error=None)
 
     def run():
@@ -170,17 +209,22 @@ def report() -> dict:
     model = f"{info['provider']}:{info['model']}"
     init()
     with registry.db() as con:
-        done = {r["path"]: json.loads(r["result"]) for r in
-                con.execute("SELECT path, result FROM photo_analysis WHERE model=?", (model,))}
+        # keyed by content: the same photo uploaded twice, or an archived photo re-uploaded, is analysed once
+        done = {r["sha256"]: json.loads(r["result"]) for r in
+                con.execute("SELECT sha256, result FROM photo_analysis WHERE model=?", (model,))}
     photos, vehicles = [], []
     by_side = {s: 0 for s in SIDES}
     by_sev = {s: 0 for s in SEVERITIES}
     acc = {"side": [0, 0], "severity": [0, 0], "parts": [0.0, 0]}
-    for c in _claims(ARCHIVE):
+    groups: dict[str, dict] = {}
+    for c, rel in _damage_set():
+        g = groups.setdefault(c["claim_id"], {"claim": c, "rels": []})
+        g["rels"].append(rel)
+    for g in groups.values():
+        c = g["claim"]
         sides: dict[str, dict] = {}
-        for p in c["photos"]:
-            rel = f"archive/{p}"
-            a = done.get(rel)
+        for rel in g["rels"]:
+            a = done.get(_sha(resolve(rel)))
             photos.append({"path": rel, "claim_id": c["claim_id"], "analysis": a})
             if not a:
                 continue
@@ -190,7 +234,7 @@ def report() -> dict:
             if SEVERITIES.index(a["severity"]) > SEVERITIES.index(s["severity"]):
                 s["severity"] = a["severity"]
             s["parts"].update(a["parts"])
-            lab = labels.get(rel)
+            lab = labels.get(rel) or (_label_for(rel, resolve(rel)) if a else None)
             if lab:
                 acc["side"][0] += a["side"] == lab["side"]
                 acc["side"][1] += 1
@@ -202,7 +246,8 @@ def report() -> dict:
         if sides:
             worst = max((v["severity"] for v in sides.values()), key=SEVERITIES.index)
             vehicles.append({"claim_id": c["claim_id"], "date": c["date"], "vehicle": c["vehicle"], "plate": c["plate"],
-                             "colour": c["colour"], "photos": [f"archive/{p}" for p in c["photos"]], "severity": worst,
+                             "colour": c["colour"], "photos": g["rels"], "severity": worst,
+                             "uploaded": g["rels"][0].startswith("uploads/"),
                              "sides": {k: {"severity": v["severity"], "parts": sorted(v["parts"])} for k, v in sides.items()}})
     n = sum(by_side.values())
     return {"model": model, "job": dict(JOB), "analysed": n, "total": len(photos), "by_side": by_side,
@@ -283,6 +328,8 @@ def check_photo(rel: str, claim: dict) -> dict:
     fp = fingerprint(path)
     cands = []
     for c, arel in _archive_photos():
+        if c["claim_id"] == claim.get("claim_id"):
+            continue   # a claim added to the archive must not match itself
         apath = resolve(arel)
         arc = _features(apath, p["verify_width_px"], p["orb_features"])
         v1, v2 = _verify(new, arc), _verify(new_flip, arc)
@@ -363,12 +410,16 @@ def pair_image(rel: str, arel: str) -> bytes:
     return buf.getvalue()
 
 
+def _claim_folders() -> list[tuple[Path, str]]:
+    return ([(INBOX, "inbox")] if config.PRELOAD_SAMPLES else []) + [(UPLOADS, "uploads")]
+
+
 def inbox() -> list[dict]:
     init()
     with registry.db() as con:
         done = {r["claim_id"]: json.loads(r["result"]) for r in con.execute("SELECT * FROM dup_checks")}
     out = []
-    for folder, src in ((INBOX, "inbox"), (UPLOADS, "uploads")):
+    for folder, src in _claim_folders():
         for c in _claims(folder):
             r = done.get(c["claim_id"])
             out.append({**c, "source": src, "checked": r is not None,
@@ -377,7 +428,7 @@ def inbox() -> list[dict]:
 
 
 def _find_claim(cid: str) -> tuple[dict, str]:
-    for folder, src in ((INBOX, "inbox"), (UPLOADS, "uploads")):
+    for folder, src in _claim_folders():
         for c in _claims(folder):
             if c["claim_id"] == cid:
                 return c, src
@@ -420,7 +471,8 @@ def get_check(cid: str) -> dict:
             "findings": registry.findings(cid)}
 
 
-def save_upload(filename: str, data: bytes, plate: str) -> dict:
+def save_upload(filename: str, data: bytes, plate: str, claim_id: str = "") -> dict:
+    """Store one photo. Without claim_id it opens a new claim (UPL-001...); with it, the photo is added to that claim."""
     name = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(filename).name).strip("._") or "photo.jpg"
     if Path(name).suffix.lower() not in ALLOWED:
         raise ValueError("upload a JPG or PNG photo")
@@ -432,10 +484,46 @@ def save_upload(filename: str, data: bytes, plate: str) -> dict:
         raise ValueError("the file is not a readable image")
     UPLOADS.mkdir(parents=True, exist_ok=True)
     claims = _claims(UPLOADS)
-    cid = f"UPL-{len(claims) + 1:03d}"
-    fname = f"{cid}_{name}"
+    if claim_id:
+        claim = next((c for c in claims if c["claim_id"] == claim_id), None)
+        if claim is None:
+            raise ValueError(f"unknown claim {claim_id}")
+        if claim.get("archived"):
+            raise ValueError(f"{claim_id} is already in the archive; start a new claim")
+        if len(claim["photos"]) >= 12:
+            raise ValueError("a claim takes up to 12 photos")
+    else:
+        claim = {"claim_id": f"UPL-{len(claims) + 1:03d}", "date": registry.now().date().isoformat(),
+                 "plate": plate or "", "vehicle": "", "colour": "", "photos": [], "story": "Uploaded in the demo"}
+        claims.append(claim)
+    fname = f"{claim['claim_id']}_{len(claim['photos']) + 1}_{name}"
     (UPLOADS / fname).write_bytes(data)
-    claims.append({"claim_id": cid, "date": registry.now().date().isoformat(), "plate": plate or "", "vehicle": "",
-                   "colour": "", "photos": [fname], "story": "Uploaded in the demo"})
+    claim["photos"].append(fname)
+    # the claim has new photos: any earlier check is stale
+    with registry.db() as con:
+        con.execute("DELETE FROM dup_checks WHERE claim_id=?", (claim["claim_id"],))
     (UPLOADS / "claims.json").write_text(json.dumps(claims, indent=2), encoding="utf-8")
-    return {"claim_id": cid}
+    return {"claim_id": claim["claim_id"], "photos": len(claim["photos"])}
+
+
+def add_to_archive(cid: str, actor: str) -> dict:
+    """Copy an uploaded claim into the reference archive, so later uploads are checked against it too."""
+    import shutil
+
+    claims = _claims(UPLOADS)
+    claim = next((c for c in claims if c["claim_id"] == cid), None)
+    if claim is None:
+        raise KeyError(cid)
+    if claim.get("archived"):
+        raise ValueError(f"{cid} is already in the archive")
+    UARCHIVE.mkdir(parents=True, exist_ok=True)
+    arch = _claims(UARCHIVE)
+    for f in claim["photos"]:
+        shutil.copy2(UPLOADS / f, UARCHIVE / f)
+    arch.append({k: v for k, v in claim.items() if k != "archived"})
+    (UARCHIVE / "claims.json").write_text(json.dumps(arch, indent=2), encoding="utf-8")
+    claim["archived"] = True
+    (UPLOADS / "claims.json").write_text(json.dumps(claims, indent=2), encoding="utf-8")
+    with registry.db() as con:
+        registry.audit(con, cid, actor, "photos:added_to_archive", {"photos": len(claim["photos"])})
+    return {"claim_id": cid, "archive_size": len(_archive_photos())}

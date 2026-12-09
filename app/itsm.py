@@ -42,8 +42,108 @@ def policy() -> dict:
     return json.loads((config.POLICIES_DIR / "itsm-v1.json").read_text(encoding="utf-8"))
 
 
+UP = config.UPLOADS_DIR / "itsm"
+
+
 def tickets() -> list[dict]:
+    """The ticket history: the uploaded export if there is one, else the built-in synthetic history."""
+    if (UP / "tickets.json").exists():
+        return json.loads((UP / "tickets.json").read_text(encoding="utf-8"))
     return json.loads((ROOT / "tickets.json").read_text(encoding="utf-8"))
+
+
+def threads() -> list[dict]:
+    """Ticket threads pasted in the demo (the built-in one lives on its ticket)."""
+    return json.loads((UP / "threads.json").read_text(encoding="utf-8")) if (UP / "threads.json").exists() else []
+
+
+def using_upload() -> bool:
+    return (UP / "tickets.json").exists()
+
+
+def save_tickets(filename: str, data: bytes) -> dict:
+    """Replace the history with an uploaded export (JSON list or CSV). Needs a subject and a body per ticket; an
+    optional 'category' column is the ground truth that accuracy is measured against."""
+    import csv
+
+    if not data or len(data) > 5 * 1024 * 1024:
+        raise ValueError("file is empty or larger than 5 MB")
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise ValueError("file must be UTF-8 text (JSON or CSV)")
+    try:
+        rows = json.loads(text) if text.lstrip().startswith(("[", "{")) else list(csv.DictReader(text.splitlines()))
+    except (json.JSONDecodeError, csv.Error):
+        raise ValueError("could not read the file: expected a JSON list or a CSV with a header row")
+    if isinstance(rows, dict):
+        rows = rows.get("tickets") or []
+    cats = set(policy()["categories"])
+    out = []
+    for i, r in enumerate(rows, 1):
+        if not isinstance(r, dict):
+            continue
+        r = {str(k).strip().lower(): v for k, v in r.items()}
+        subj, body = str(r.get("subject") or r.get("title") or "").strip(), str(r.get("body") or r.get("description") or "").strip()
+        if not (subj or body):
+            continue
+        cat = str(r.get("category") or "").strip().lower() or None
+        created = str(r.get("created") or r.get("date") or registry.now().isoformat())[:16].replace(" ", "T")
+        try:
+            datetime.fromisoformat(created)
+        except ValueError:
+            created = registry.now().isoformat()[:16]
+        try:
+            mins = int(float(r.get("resolved_minutes") or 0))
+        except ValueError:
+            mins = 0
+        out.append({"id": str(r.get("id") or f"UP-{i:04d}"), "created": created, "insurer": str(r.get("insurer") or "—"),
+                    "requester": str(r.get("requester") or "—"), "subject": subj or body[:60], "body": body,
+                    "category": cat if cat in cats else None, "resolution": str(r.get("resolution") or ""),
+                    "resolved_minutes": mins, "assignee": str(r.get("assignee") or "")})
+    if len(out) < 5:
+        raise ValueError("found fewer than 5 tickets with a subject or body")
+    if len({t["id"] for t in out}) != len(out):
+        raise ValueError("ticket ids must be unique")
+    UP.mkdir(parents=True, exist_ok=True)
+    (UP / "tickets.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    init()
+    with registry.db() as con:
+        con.execute("DELETE FROM itsm_classified")
+    JOB.update(running=False, done=0, total=0, error=None, started=None, finished=None)
+    return {"tickets": len(out), "labelled": sum(1 for t in out if t["category"]), "file": filename}
+
+
+def use_builtin() -> dict:
+    (UP / "tickets.json").unlink(missing_ok=True)
+    init()
+    with registry.db() as con:
+        con.execute("DELETE FROM itsm_classified")
+    JOB.update(running=False, done=0, total=0, error=None, started=None, finished=None)
+    return {"tickets": len(tickets())}
+
+
+THREAD_LINE = re.compile(r"^\s*\[?(?P<at>(?:\d{4}-\d{2}-\d{2}[ T])?\d{1,2}:\d{2})(?::\d{2})?\]?\s*[-–]?\s*(?P<who>[^:]{1,60}?):\s*(?P<text>.+)$")
+
+
+def save_thread(text: str, subject: str = "") -> dict:
+    """A pasted ticket conversation: lines like '[2026-09-01 09:20] Nigar A. (requester): text' or '09:20 Name: text'."""
+    msgs = []
+    for line in (text or "").splitlines():
+        m = THREAD_LINE.match(line)
+        if m:
+            msgs.append({"at": m["at"].replace("T", " "), "who": m["who"].strip(), "text": m["text"].strip()})
+        elif msgs and line.strip():
+            msgs[-1]["text"] += " " + line.strip()    # a wrapped line belongs to the previous message
+    if len(msgs) < 2:
+        raise ValueError("found fewer than 2 messages: write each as '[2026-09-01 09:20] Name (role): text'")
+    UP.mkdir(parents=True, exist_ok=True)
+    ths = threads()
+    tid = f"THREAD-{len(ths) + 1:03d}"
+    ths.append({"id": tid, "subject": subject.strip() or msgs[0]["text"][:70], "created": msgs[0]["at"], "thread": msgs,
+                "category": "system", "insurer": "—", "resolved_minutes": 0})
+    (UP / "threads.json").write_text(json.dumps(ths, ensure_ascii=False), encoding="utf-8")
+    return {"id": tid, "messages": len(msgs)}
 
 
 def kb() -> list[dict]:
@@ -442,16 +542,22 @@ def report() -> dict:
     model = f"{info['provider']}:{info['model']}"
     done = _classified(model)
     n = len(tk)
-    share = Counter(t["category"] for t in tk)
-    dist = [{"category": c, "label": v["label"], "n": share[c], "share": round(share[c] / n, 3), "slide_share": v["slide_share"],
+    labelled = sum(1 for t in tk if t.get("category"))
+    # an export without a 'category' column has no ground truth: show the model's own split, and no accuracy
+    eff = lambda t: t.get("category") or (done.get(t["id"]) or {}).get("category")
+    share = Counter(eff(t) for t in tk if eff(t))
+    n_share = sum(share.values()) or 1
+    dist = [{"category": c, "label": v["label"], "n": share[c], "share": round(share[c] / n_share, 3), "slide_share": v["slide_share"],
              "route": v["route"], "automatable": v["automatable"]} for c, v in cats.items()]
     out = {"tickets": n, "distribution": dist, "job": dict(JOB), "model": model, "classified": len(done),
+           "source": "upload" if using_upload() else "built-in", "labelled": labelled, "labelled_all": labelled == n,
+           "has_minutes": any(t.get("resolved_minutes") for t in tk),
            "period": [min(t["created"] for t in tk)[:10], max(t["created"] for t in tk)[:10]]}
     # Forma 4 lookups for tickets that carry all three fields (no question back needed)
     f4 = Counter()
     asked = 0
     for t in tk:
-        if t["category"] != "forma4":
+        if eff(t) != "forma4":
             continue
         text = t["subject"] + " " + t["body"]
         sl = forma4_slots(text)
@@ -471,25 +577,27 @@ def report() -> dict:
             p = done.get(t["id"])
             if not p:
                 continue
-            conf[(t["category"], p["category"])] += 1
-            if p["category"] == t["category"]:
-                ok += 1
-            else:
-                wrong.append({"id": t["id"], "subject": t["subject"], "body": t["body"], "label": t["category"],
-                              "predicted": p["category"]})
-            if cats.get(p["category"], {}).get("automatable") and p["category"] == t["category"]:
+            if t.get("category"):
+                conf[(t["category"], p["category"])] += 1
+                if p["category"] == t["category"]:
+                    ok += 1
+                else:
+                    wrong.append({"id": t["id"], "subject": t["subject"], "body": t["body"], "label": t["category"],
+                                  "predicted": p["category"]})
+            if cats.get(p["category"], {}).get("automatable") and p["category"] == (t.get("category") or p["category"]):
                 auto_n += 1
-                auto_min += t["resolved_minutes"]
+                auto_min += t.get("resolved_minutes") or 0
         per = {}
         for c in cats:
             tp = conf[(c, c)]
             pred = sum(v for (a, b), v in conf.items() if b == c)
             act = sum(v for (a, b), v in conf.items() if a == c)
             per[c] = {"precision": round(tp / pred, 3) if pred else None, "recall": round(tp / act, 3) if act else None}
-        out["accuracy"] = round(ok / len(done), 3)
+        scored = sum(conf.values())
+        out["accuracy"] = round(ok / scored, 3) if scored else None
         out["per_category"] = per
         out["wrong"] = wrong[:20]
-        out["automatable"] = {"tickets": auto_n, "share": round(auto_n / len(done), 3), "desk_hours": round(auto_min / 60)}
+        out["automatable"] = {"tickets": auto_n, "share": round(auto_n / max(1, len(done)), 3), "desk_hours": round(auto_min / 60)}
     return out
 
 
@@ -522,13 +630,30 @@ def _mock_summary(t: dict) -> dict:
                        {"text": "Requester confirms it works in the afternoon; ticket kept open until the change", "source_at": last["at"]}]}
 
 
+def _generic_summary(t: dict) -> dict:
+    """Offline stand-in for a pasted thread: quotes the opening, the messages that carry a decision or a change number,
+    and the last one. A model would write this in its own words; the structure and the grounding check are the same."""
+    th = t["thread"]
+    mark = re.compile(r"CHG-\d+|INC-\d+|root cause|səbəb|müvəqqəti|workaround|fix|düzəl|həll|deploy|restart|timeout|resolved", re.I)
+    pick = [th[0]] + [m for m in th[1:-1] if mark.search(m["text"])][:2] + [th[-1]]
+    seen, points = set(), []
+    for m in pick:
+        if m["at"] in seen:
+            continue
+        seen.add(m["at"])
+        points.append({"text": f"{m['who']}: {m['text'][:170]}", "source_at": m["at"]})
+    return {"problem": f"{t['subject']}: {th[0]['text'][:200]}", "status": f"Last message — {th[-1]['text'][:160]}",
+            "next_step": "Read the last message and the decision points, then continue from there (offline mock quotes; "
+                         "a model writes the next step).", "points": points}
+
+
 def summarise(tid: str) -> dict:
-    t = next((x for x in tickets() if x["id"] == tid), None)
+    t = next((x for x in tickets() + threads() if x["id"] == tid), None)
     if not t or not t.get("thread"):
         raise KeyError(tid)
     thread = "\n".join(f"[{m['at']}] {m['who']}: {m['text']}" for m in t["thread"])
     out, call = llm.structured("itsm_summarise", SUM_SYSTEM, f"<document name=\"{tid}\" source=\"ticket thread\">\n{thread}\n</document>",
-                               SUM_SCHEMA, mock=lambda: _mock_summary(t))
+                               SUM_SCHEMA, mock=lambda: _mock_summary(t) if "CHG-1182" in thread else _generic_summary(t))
     times = {m["at"] for m in t["thread"]}
     for p in out.get("points", []):   # same rule as MeetLog: a point must come from a real message
         p["grounded"] = p.get("source_at") in times
@@ -543,7 +668,9 @@ STOPW = set("və üçün ilə bir edin olunur zəhmət olmasa baxın var the and
 def recurring(min_size: int = 5, window_h: int = 72) -> list[dict]:
     """Recurring incidents: system tickets with similar wording (Jaccard of word stems ≥ 0.2) raised within 72 h of
     each other, linked into groups; report the time window, insurers and ticket ids."""
-    sys_t = [t for t in tickets() if t["category"] == "system"]
+    info = llm.provider_info()
+    done = _classified(f"{info['provider']}:{info['model']}")
+    sys_t = [t for t in tickets() if (t.get("category") or (done.get(t["id"]) or {}).get("category")) == "system"]
     toks = {t["id"]: {w[:5] for w in _tok(t["subject"] + " " + t["body"]) if w not in STOPW} for t in sys_t}
     at = {t["id"]: datetime.fromisoformat(t["created"]) for t in sys_t}
     parent = {t["id"]: t["id"] for t in sys_t}
@@ -575,7 +702,7 @@ def recurring(min_size: int = 5, window_h: int = 72) -> list[dict]:
         out.append({"tickets": len(g), "ids": [t["id"] for t in g], "insurers": sorted({t["insurer"] for t in g}),
                     "days": days, "hours": f"{hours[0]:02d}:00–{hours[-1] + 1:02d}:00",
                     "keywords": [w for w, _ in words.most_common(5)], "subject": Counter(t["subject"] for t in g).most_common(1)[0][0],
-                    "minutes_spent": sum(t["resolved_minutes"] for t in g), "thread": thread["id"] if thread else None})
+                    "minutes_spent": sum(t.get("resolved_minutes") or 0 for t in g), "thread": thread["id"] if thread else None})
     out.sort(key=lambda x: -x["tickets"])
     for c in out:
         c["root_cause"] = _root_cause(c)

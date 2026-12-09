@@ -112,7 +112,7 @@ def list_meetings() -> list[dict]:
     rows = {r["id"]: r for r in _rows()}
     out = []
     for src, folder in (("sample", SAMPLES), ("upload", UPLOADS)):
-        if not folder.exists():
+        if not folder.exists() or (src == "sample" and not config.PRELOAD_SAMPLES):
             continue
         for f in sorted(folder.iterdir()):
             if f.suffix.lower() in ALLOWED:

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>AI in Insurance Document &amp; Claims Processing · Demo</title>
+<title>Insurance AI Assistant · Demo</title>
 <style>
 :root{
   --bg:#f5f6f8; --panel:#fff; --ink:#16202c; --ink2:#5b6675; --line:#e3e7ec; --line2:#eef1f4;
@@ -109,6 +109,24 @@ tr.crit td:first-child::after{content:" ●";color:var(--brand);font-size:9px;ve
 .hint{font-size:12px;color:var(--ink2)}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}
 @keyframes s{to{transform:rotate(360deg)}}
+#settings{display:none;position:fixed;right:16px;top:60px;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 10px 28px rgba(22,32,44,.14);width:290px;flex-direction:column;gap:12px}
+#settings.open{display:flex}
+#settings .lbl{font-size:12px;color:var(--ink2)}
+.verdict{display:flex;gap:16px;align-items:flex-start;padding:20px 22px;border-radius:14px;border:1px solid;margin-top:6px}
+.verdict .ico{font-size:30px;line-height:1}
+.verdict h1{margin:0 0 4px;font-size:22px}
+.verdict ul{margin:8px 0 0 18px;padding:0}
+.verdict.v-ok{background:var(--ok-bg);border-color:#bfe0cd}.verdict.v-warn{background:var(--warn-bg);border-color:#f0d9a6}.verdict.v-bad{background:var(--bad-bg);border-color:#f0c2c4}
+.verdict .act{margin-left:auto;flex:none}
+.hero{font-size:26px;margin:4px 0 2px}
+.ucgrid .card.uc{display:flex;flex-direction:column;gap:6px;padding:18px}
+.ucgrid .card.uc .ttl{font-size:17px}
+.ucgrid .card.uc .io{font-size:13px;color:var(--ink2)}
+.ucgrid .card.uc .io b{color:var(--ink)}
+.ucgrid .card.uc .go{margin-top:auto;padding-top:8px}
+details.expert{margin-top:22px;border:1px dashed var(--line);border-radius:12px;padding:6px 14px;background:rgba(255,255,255,.5)}
+details.expert>summary{font-weight:600;padding:8px 0}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 </style>
 <style>
 .ucgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:16px}
@@ -208,13 +226,15 @@ a.zip{display:inline-block;margin-top:8px;padding:6px 10px;border:1px solid #bfd
 </head>
 <body>
 <div class="top">
-  <div class="brand">AI in Insurance Document &amp; Claims Processing<small>Demo · seven use cases · synthetic data only</small></div>
+  <div class="brand">Insurance AI Assistant<small>Interactive demo · synthetic data only</small></div>
   <div class="spacer"></div>
-  <span id="modelChip" class="chip"></span>
-  <span id="ocrChip" class="chip"></span>
-  <label class="reviewer">Operator <input id="reviewer" value="operator.1"></label>
-  <button class="btn" id="resetBtn" title="Clear decisions, certificates, uploads and the audit trail">Reset</button>
-  <button class="btn primary" id="runAllBtn">Run sample applications</button>
+  <a class="btn" href="/api/samples.zip" download title="Example files for every use case">⬇ Example files</a>
+  <button class="btn" id="settingsBtn" onclick="$('#settings').classList.toggle('open')">⚙ Settings</button>
+</div>
+<div id="settings">
+  <div><div class="lbl">AI model</div><span id="modelChip" class="chip"></span> <span id="ocrChip" class="chip"></span></div>
+  <label class="reviewer" style="flex-direction:column;align-items:flex-start">Your name (kept in the activity log) <input id="reviewer" value="operator.1" style="width:100%"></label>
+  <button class="btn" id="resetBtn" title="Clear decisions, certificates, uploads and the activity log">Start over (clear all demo data)</button>
 </div>
 <div class="layout">
   <nav class="side" id="side"></nav>
@@ -236,7 +256,7 @@ async function api(path, opts = {}) {
   return data;
 }
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(() => t.style.opacity = 0, 4000); }
-function fmtTime(iso) { if (!iso) return "—"; return new Date(iso).toLocaleString([], {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"}); }
+function fmtTime(iso) { if (!iso) return "—"; if (isNaN(new Date(iso))) return String(iso); return new Date(iso).toLocaleString([], {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"}); }
 function fmtDate(iso) { if (!iso) return "—"; const [y,m,d] = String(iso).split("-"); return d ? `${d}.${m}.${y}` : iso; }
 function rel(iso) {
   if (!iso) return ""; const m = Math.round((new Date(iso) - Date.now()) / 60000);
@@ -321,31 +341,24 @@ const fval = (k, v) => v == null ? "—" : Array.isArray(v) ? v.join(", ") : /^\
 // ------------------------------------------------------------------ sidebar
 function renderSide() {
   const view = location.hash || "#/home";
-  const nav = (href, title, s, right = "", active = false) =>
-    `<button class="nav ${view === href || active ? "active" : ""}" onclick="location.hash='${href}'"><div class="t"><span>${title}</span>${right}</div>${s ? `<div class="s">${s}</div>` : ""}</button>`;
-  let h = nav("#/home", "Overview", "Seven use cases from the deck");
-  h += `<h4>01 · 02 Documents → Certificate</h4>`;
+  const nav = (href, title, sub = "", right = "", active = false) =>
+    `<button class="nav ${view === href || active ? "active" : ""}" onclick="location.hash='${href}'"><div class="t"><span>${title}</span>${right}</div>${sub ? `<div class="s">${sub}</div>` : ""}</button>`;
+  let h = nav("#/home", "Home", "What would you like to automate?");
+  h += `<h4>Claims & policies</h4>`;
+  h += nav("#/new", "Motor insurance certificate", "Documents in, certificate out", "", view.startsWith("#/app/"));
   for (const a of state.apps) {
     const o = OUTCOME[a.outcome];
-    h += nav(`#/app/${a.id}`, `${a.uploaded ? "⬆ " : ""}${esc(a.id)} · ${esc(a.title)}`, esc(a.policyholder),
-             o ? pill(a.certificate ? "Issued" : o[0].split(" ·")[0], a.certificate ? "p-ok" : o[2]) : pill("not run", "p-mute"));
+    h += nav(`#/app/${a.id}`, `&nbsp;&nbsp;↳ ${esc(a.policyholder)}`, "", o ? pill(a.certificate ? "Issued" : "Review", a.certificate ? "p-ok" : o[2]) : "");
   }
-  h += nav("#/new", "+ New application", "Upload your own documents");
-  h += `<h4>03 · 04 Incident photos</h4>`;
-  h += nav("#/dup", "03 · Duplicate photos", "New claims vs the photo archive", "", view.startsWith("#/dup"));
-  h += nav("#/damage", "04 · Damage grouping", "Batch report: side, parts, severity");
-  h += `<h4>05 ITSM</h4>`;
-  h += nav("#/itsm", "Chatbot & AI agent", "Forma 4, knowledge base, IT handoff", "", view.startsWith("#/itsm"));
-  h += `<h4>06 MeetLog</h4>`;
-  h += nav("#/meet", "Meeting → protocol", "Teams / Zoom transcript, owner approval", "", view.startsWith("#/meet"));
-  h += `<h4>07 Legal acts</h4>`;
-  h += nav("#/legal", "Draft act analysis", "Similar acts, conflicts, suggested wording", "", view.startsWith("#/legal"));
-  const next = UCS.slice(1).filter(u => u.status !== "ready");
-  if (next.length) h += `<h4>Next use cases</h4>`;
-  for (const u of next) h += nav(`#/uc/${u.id}`, `${u.n} · ${u.title}`, u.code, pill("next", "p-mute"));
-  h += `<h4>Operations</h4>`;
-  h += nav("#/queue", "Operator queue & KPIs", "Findings, verdicts, rule precision");
-  h += nav("#/audit", "Audit trail", "Every run and every decision");
+  h += nav("#/dup", "Reused photo check", "Is this photo from an earlier claim?", "", view.startsWith("#/dup"));
+  h += nav("#/damage", "Damage report", "Which sides, how badly");
+  h += `<h4>Everyday work</h4>`;
+  h += nav("#/itsm", "Service desk assistant", "Answers, Forma 4, tickets", "", view.startsWith("#/itsm"));
+  h += nav("#/meet", "Meeting minutes", "Transcript to approved minutes", "", view.startsWith("#/meet"));
+  h += nav("#/legal", "Draft act review", "Similar acts, conflicts, wording", "", view.startsWith("#/legal"));
+  h += `<h4>For managers</h4>`;
+  h += nav("#/queue", "Review queue & results", "What needs a person, and how often AI was right");
+  h += nav("#/audit", "Activity log", "Every run and every decision");
   $("#side").innerHTML = h;
 }
 
@@ -360,45 +373,28 @@ async function loadApps() { state.apps = (await api("/api/applications")).applic
 
 // ------------------------------------------------------------------ overview
 function viewHome() {
-  const card = u => `<div class="card uc" onclick="location.hash='${u.id === "01-02" ? (state.apps[0] ? "#/app/" + state.apps[0].id : "#/new") : u.href || "#/uc/" + u.id}'">
-    <div class="row" style="justify-content:space-between"><span class="num">${u.n}</span>${u.status === "ready" ? pill("live demo", "p-ok") : pill("next", "p-mute")}</div>
-    <div class="ttl">${esc(u.title)}</div><div class="m">${esc(u.sub)}</div>
-    <div class="m"><span class="tag">${esc(u.code)}</span> ${esc(u.method)}</div>
-    <div class="m">KPI: ${esc(u.kpi)}</div></div>`;
-  $("#main").innerHTML = `<h1>AI in Insurance Document and Claims Processing</h1>
-    <div class="sub">AI reads and compares; rules decide; a human approves every material outcome. All documents are synthetic specimens.</div>
-    <div class="ucgrid">${UCS.map(card).join("")}</div>
-    <h2>How to show 01 · 02 in five minutes</h2>
-    <div class="card"><ol style="margin:0;padding-left:20px">
-      <li><b>Run sample applications</b> (top right). Application <b>A</b> is accepted and the certificate PDF is issued with no operator.</li>
-      <li><b>B</b>: plate typed with two digits swapped, car owned by the spouse, licence uploaded as a scan. Routed to the operator with 1 mismatch and 1 warning — the consistency table matches slide 10.</li>
-      <li>In B, give each finding a verdict with a comment, then <b>Approve &amp; issue</b>: the certificate uses the plate from the registration, not the typo from the form.</li>
-      <li><b>C</b>: an electricity bill uploaded instead of the ID card, and a category-C truck with a B-only licence. The certificate cannot be issued until the applicant re-uploads; the model never rejects on its own.</li>
-      <li><b>+ New application</b>: upload three documents, the form fills itself (UC1), then the same checks run (UC2).</li>
-      <li><b>Operator queue</b>: verdicts turn into rule precision and the false-flag rate — the AIUC-010 KPIs.</li></ol></div>
-    <h2>How to show 03 · 04 in three minutes</h2>
-    <div class="card"><ol style="margin:0;padding-left:20px">
-      <li><b>04 · Damage grouping</b> → <b>Analyse 42 photos</b>: distribution by side and severity, then a damage map per vehicle.</li>
-      <li><b>03 · Duplicate photos</b> → <b>CLM-2026-5501</b> → <b>Check against archive</b>: a mirrored and cropped photo from another car's 2024 claim, keypoints joined on the pair, plate on the form differs, EXIF stripped.</li>
-      <li><b>CLM-2026-5503</b>: same colour and side as an archived photo, but a different car — no match. This is the false-alert KPI.</li>
-      <li>Give the finding a verdict; it lands in the <b>Operator queue</b> with rule precision.</li></ol></div>
-    <h2>How to show 07 in three minutes</h2>
-    <div class="card"><ol style="margin:0;padding-left:20px">
-      <li><b>07 · Draft act analysis</b> → <b>Draft Decision No. 47</b> → <b>Analyse draft</b>: two similar acts in force and one repealed; clause 3.2 says 30 working days, Decision No. 12 §4.1 says 15 — the case from slide 25.</li>
-      <li>Click a clause to see its matches; 4.2 is a new provision with no precedent.</li>
-      <li>Accept a suggestion with <b>Confirmed</b>, reject another with <b>False flag</b>: the revised draft shows only accepted changes, each with its source.</li>
-      <li><b>Draft Internal Rule CM-03</b>: commission above the 10% cap; complaints answered in 30 calendar days against 15 working days.</li></ol></div>
-    <h2>How to show 05 in three minutes</h2>
-    <div class="card"><ol style="margin:0;padding-left:20px">
-      <li><b>05 · Chatbot</b>: the slide-19 dialogue — <i>Forma 4 lazımdır, zərərvuran DQN 77BZ861</i>; the bot asks for the injured plate and the date, then sends the ZIP.</li>
-      <li>Try the damaged file and the not-found case: the bot never sends a broken file, it opens a ticket. Ask in English: it answers from the knowledge base in English, with the source article.</li>
-      <li><b>Tickets &amp; KPIs</b> → replay the history: category mix against slide 19, Forma 4 found / not found / damaged, self-service potential.</li>
-      <li><b>AI agent</b>: a 12-message thread summarised with a timestamp per point; 11 “504” tickets from 5 insurers grouped into one incident with a suggested root cause.</li></ol></div>
-    <h2>How to show 06 · MeetLog in three minutes</h2>
-    <div class="card"><ol style="margin:0;padding-left:20px">
-      <li><b>Document AI Pilot Steering</b> → <b>Draft protocol</b>: the protocol from slide 23 appears next to the transcript; hover <span class="mono">▸ 00:12:05</span> to see where a decision came from.</li>
-      <li>Edit or remove an item, add a comment, <b>Approve &amp; share</b>; then open the PDF and the actions CSV.</li>
-      <li><b>Claims Backlog Weekly</b>: no recording notice, a task for someone who was not in the meeting, a task without a deadline — each flagged on its item.</li></ol></div>`;
+  $("#main").innerHTML = `<h1 class="hero">What would you like to automate?</h1>
+    <div class="sub">Pick a task. You add a file or a message, the assistant does the reading and checking, and a person makes every final decision. Nothing is rejected automatically.</div>
+    <div class="ucgrid"><div class="card uc" onclick="location.hash='#/new'"><div class="ttl">Motor insurance certificate</div><div class="io"><b>You give:</b> ID card, driving licence and vehicle registration</div><div class="io"><b>You get:</b> A checked application and a certificate PDF, or a clear reason why a person should look</div><div class="go"><span class="btn primary">Try it →</span></div></div>
+      <div class="card uc" onclick="location.hash='#/dup'"><div class="ttl">Reused photo check</div><div class="io"><b>You give:</b> Photos of a new claim</div><div class="io"><b>You get:</b> A warning if a photo was already used in an earlier claim, even mirrored or cropped</div><div class="go"><span class="btn primary">Try it →</span></div></div>
+      <div class="card uc" onclick="location.hash='#/damage'"><div class="ttl">Damage report</div><div class="io"><b>You give:</b> Photos of a damaged car</div><div class="io"><b>You get:</b> Which sides are damaged and how badly, per vehicle</div><div class="go"><span class="btn primary">Try it →</span></div></div>
+      <div class="card uc" onclick="location.hash='#/itsm'"><div class="ttl">Service desk assistant</div><div class="io"><b>You give:</b> A question in chat, in Azerbaijani or English</div><div class="io"><b>You get:</b> The answer, the right Forma 4 file, or a ticket to the right team</div><div class="go"><span class="btn primary">Try it →</span></div></div>
+      <div class="card uc" onclick="location.hash='#/meet'"><div class="ttl">Meeting minutes</div><div class="io"><b>You give:</b> A Teams or Zoom transcript</div><div class="io"><b>You get:</b> Draft minutes with decisions and tasks, for the owner to approve</div><div class="go"><span class="btn primary">Try it →</span></div></div>
+      <div class="card uc" onclick="location.hash='#/legal'"><div class="ttl">Draft act review</div><div class="io"><b>You give:</b> A draft regulation</div><div class="io"><b>You get:</b> Similar existing acts, conflicts in terms and amounts, suggested wording</div><div class="go"><span class="btn primary">Try it →</span></div></div>
+      </div>
+    <details class="expert"><summary>Presenter notes: what to upload in each case</summary>
+    <h2>How to run the demo</h2>
+    <div class="card"><div class="row" style="justify-content:space-between"><div><b>Nothing is pre-loaded.</b> You upload the input and the system checks it in front of the audience.
+      <div class="hint" style="margin-top:4px">The reference bases stay in place: the photo archive, the register of acts, the knowledge base, the Forma 4 archive and the ticket history. Incoming files come from you.</div></div>
+      <a class="btn primary" href="/api/samples.zip" download>⬇ Download the sample pack</a></div></div>
+    <div class="card fit" style="margin-top:14px"><table><thead><tr><th>Case</th><th>Upload</th><th>What you should see</th></tr></thead><tbody>
+      <tr><td><a href="#/new">01 · 02</a></td><td>three documents from <span class="mono">01-02-documents/A-…</span>, <span class="mono">B-…</span> or <span class="mono">C-…</span></td><td>the form fills itself; A is accepted and a certificate is issued; B has a plate mismatch and goes to an operator; C has the wrong document and the certificate is blocked</td></tr>
+      <tr><td><a href="#/dup">03</a></td><td>a photo from <span class="mono">03-duplicate-photos</span> as a new claim, with the plate from its README</td><td>5501 is a mirrored, cropped copy of another car's photo; 5503 and 5504 are look-alikes with no match</td></tr>
+      <tr><td><a href="#/damage">04</a></td><td>the photos in <span class="mono">04-damage-photos</span> as one batch</td><td>distribution by side and severity, and a damage map per vehicle</td></tr>
+      <tr><td><a href="#/itsm">05</a></td><td>type a message; upload <span class="mono">tickets-export-short.csv</span>; paste <span class="mono">thread-dais-504.txt</span></td><td>the bot answers or hands off; category mix and self-service potential; a thread summary with a time for every point</td></tr>
+      <tr><td><a href="#/meet">06</a></td><td>a <span class="mono">.vtt</span> from <span class="mono">06-meetings</span></td><td>a draft protocol where every item points at its transcript line; the second meeting shows three flags</td></tr>
+      <tr><td><a href="#/legal">07</a></td><td>a draft from <span class="mono">07-legal</span> (paste or upload)</td><td>similar acts, conflicts found by rule, and suggested wording with its source</td></tr></tbody></table></div>
+    <div class="hint" style="margin-top:8px">Your own files work too. Without a model (offline mock) only the files in the pack are recognised; with Claude or a local model any similar file works. Use synthetic or test files only.</div></details>`;
 }
 
 // ------------------------------------------------------------------ placeholder use cases
@@ -469,18 +465,31 @@ function evidence(ev) {
   return `<div class="evidence">${(ev || []).map(e => `<div class="e">${Object.entries(e).filter(([, v]) => v != null && v !== "").map(([k, v]) =>
     `<span><span class="k">${esc(k)}:</span> <span class="mono">${esc(typeof v === "object" ? JSON.stringify(v) : v)}</span></span>`).join(" · ")}</div>`).join("")}</div>`;
 }
+const PLAIN = {
+  "R-UP-01": "A file looks unsafe", "R-DOC-01": "A wrong document was uploaded", "R-DOC-02": "Some pages could not be read",
+  "R-EXT-01": "Some important fields could not be read reliably", "R-ID-01": "The ID card failed its built-in check digits",
+  "R-ID-02": "The ID card text does not match its machine-readable zone", "R-ID-03": "The ID card is not valid on the policy start date",
+  "R-X-01": "The ID card and the licence show different people", "R-X-02": "The ID card and the licence show different birth dates",
+  "R-FORM-01": "The name on the form differs from the ID card", "R-FORM-02": "The personal number on the form differs from the ID card",
+  "R-FORM-03": "The plate number on the form differs from the registration", "R-FORM-04": "The registration number on the form differs from the certificate",
+  "R-FORM-05": "The licence number on the form differs from the licence", "R-LIC-01": "The licence is not valid on the policy start date",
+  "R-LIC-02": "The licence category does not cover this vehicle", "R-VEH-01": "The car is registered to someone other than the policyholder",
+  "R-FMT-01": "A plate, VIN or personal number has an unusual format", "R-INT-02": "A document was edited after it was created",
+  "R-INT-04": "This document was already used in another application", "R-INT-05": "A document contains hidden text",
+  "R-INT-06": "A document contains instructions meant for automated reviewers",
+};
+const plainTitle = f => PLAIN[f.rule_id] || f.title;
 function findingCard(f) {
   const st = FIND_STATUS[f.status] || [f.status, "p-mute"];
   const open = f.status === "PROPOSED";
   return `<div class="card finding sev-${f.severity}" id="f${f.id}">
-    <div class="hd">${pill(f.severity, SEV[f.severity])}<span class="title">${esc(f.title)}</span><span class="tag">${esc(f.rule_id)}</span>
-      ${pill(st[0], st[1])}<span class="hint">owner ${esc(f.owner)}${open ? ` · due ${rel(f.due_at)}` : ""}${f.overdue ? " · overdue" : ""}</span></div>
-    <div class="detail">${esc(f.detail)}</div>${evidence(f.evidence)}
-    ${open && f.severity !== "info" ? `<div class="review"><textarea placeholder="What did you check? (required)"></textarea>
-      <button class="btn" onclick="verdict(${f.id},'confirmed')" title="The issue is real">Confirmed</button>
+    <div class="hd">${pill(f.severity, SEV[f.severity])}<span class="title">${esc(plainTitle(f))}</span>${pill(st[0], st[1])}<span class="hint">owner ${esc(f.owner)}${open ? ` · due ${rel(f.due_at)}` : ""}${f.overdue ? " · overdue" : ""}</span></div>
+    <div class="detail">${esc(f.detail)}</div><details style="margin:4px 0"><summary class="hint">Show the evidence</summary>${evidence(f.evidence)}</details>
+    ${open && f.severity !== "info" ? `<div class="review"><textarea placeholder="What did you check? A short note is required."></textarea>
+      <button class="btn" onclick="verdict(${f.id},'confirmed')" title="The issue is real">Real issue</button>
       <button class="btn" onclick="verdict(${f.id},'partly')">Partly</button>
-      <button class="btn" onclick="verdict(${f.id},'not_confirmed')" title="The rule was wrong here">False flag</button>
-      <button class="btn" onclick="verdict(${f.id},'calibration')" title="Correct but too strict: tune the rule">Calibration</button></div>`
+      <button class="btn" onclick="verdict(${f.id},'not_confirmed')" title="The check was wrong here">Not an issue</button>
+      <button class="btn" onclick="verdict(${f.id},'calibration')" title="Correct but too strict: tune the check">Check too strict</button></div>`
       : f.reviewed_by ? `<div class="reviewed"><b>${esc(f.reviewed_by)}</b> · ${fmtTime(f.reviewed_at)} — ${esc(f.review_comment)}</div>`
       : f.closed_by === "rule" ? `<div class="reviewed">${esc(f.resolution)}</div>` : ""}
   </div>`;
@@ -524,14 +533,32 @@ async function viewApp(cid) {
   const labels = {id_card: "ID card", driving_licence: "Driving licence", vehicle_registration: "Vehicle registration"};
   const fnd = data.findings.filter(f => f.status !== "RESOLVED");
   const calls = p.llm_calls || [];
-  $("#main").innerHTML = head + banner + flow(p, data.findings, data.certificate)
+  const rd = data.certificate || {}, issued = rd.certificate;
+  const pending = fnd.filter(f => f.status === "PROPOSED" && f.severity !== "info");
+  const plain = f => `<li>${esc(plainTitle(f))}</li>`;
+  let vk, ico, title, body, act = "";
+  if (issued) {
+    vk = "v-ok"; ico = "✓"; title = "Approved: the certificate is issued";
+    body = `Certificate ${esc(issued.number)}. ${issued.mode === "automatic" ? "Every check passed, so nobody had to review it." : "Approved by " + esc(issued.issued_by) + " after review."}`;
+    act = `<a class="btn primary" href="/api/certificates/${encodeURIComponent(issued.file)}" target="_blank">Open the PDF</a>`;
+  } else if (pending.length) {
+    vk = "v-warn"; ico = "!"; title = "A person needs to look at this";
+    body = `${pending.length} thing${pending.length > 1 ? "s" : ""} to check. Nothing was rejected automatically.<ul>${pending.slice(0, 4).map(plain).join("")}</ul>`;
+  } else if (rd.ready) {
+    vk = "v-ok"; ico = "✓"; title = "Reviewed: ready to issue the certificate"; body = "All flagged items have a decision. Approve below to issue it.";
+  } else {
+    vk = "v-bad"; ico = "✗"; title = "The certificate cannot be issued yet";
+    body = (rd.reasons || []).length ? `<ul>${rd.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "A confirmed issue blocks the certificate until the applicant sends correct documents.";
+  }
+  const verdictHtml = `<div class="row" style="justify-content:space-between;margin-bottom:4px"><div class="hint"><a href="#/new">← New application</a> · ${esc(app.form.policyholder_name)} · ${esc(app.form.plate_number)}</div></div>
+    <div class="verdict ${vk}"><div class="ico">${ico}</div><div><h1>${title}</h1><div>${body}</div></div>${act ? `<div class="act">${act}</div>` : ""}</div>`;
+  const decisionHtml = fnd.length ? `<h2>${pending.length ? "Your decision" : "Decisions"}</h2><div class="hint" style="margin:-4px 0 10px">Check each item, write what you checked, and choose. The AI never decides alone.</div>${fnd.map(findingCard).join("")}` : "";
+  $("#main").innerHTML = verdictHtml + decisionHtml + certPanel(cid, data.certificate) + consistency(p.checks).replace("Cross-document consistency", "What was compared")
+    + `<details class="expert"><summary>Details for experts: documents, every check, model calls</summary>` + head + flow(p, data.findings, data.certificate)
     + `<h2>Documents <span class="count">${p.documents.length}</span></h2><div class="docs">${p.documents.map(x => docCard(cid, x, labels[x.slot])).join("")}</div>`
-    + consistency(p.checks)
-    + (fnd.length ? `<h2>Findings for the operator <span class="count">${fnd.length}</span></h2>${fnd.map(findingCard).join("")}` : "")
-    + certPanel(cid, data.certificate)
     + `<details><summary>All ${p.checks.length} checks</summary><div class="card"><div class="checks">${p.checks.map(k => `<div class="check"><span class="ic ${k.result}">${{pass: "✓", fail: "✗", skip: "–", info: "i", warn: "!"}[k.result]}</span><div><div>${esc(k.title)} <span class="tag">${esc(k.rule_id)}</span></div><div class="d">${esc(k.detail)}</div></div></div>`).join("")}</div></div></details>`
     + `<details><summary>Model calls and versions</summary><div class="card"><div class="meta">Policy <code>${esc(p.versions.policy)}</code> · analyzer <code>${esc(p.versions.analyzer)}</code> · model <code>${esc(p.versions.model)}</code> · ${p.duration_ms} ms · run ${c.runs}</div>
-       ${calls.length ? `<table style="margin-top:8px"><thead><tr><th>Task</th><th>Model</th><th>Latency</th><th>Tokens in / out</th></tr></thead><tbody>${calls.map(x => `<tr><td class="mono">${esc(x.task)}</td><td>${esc(x.model)}</td><td>${x.latency_ms} ms</td><td>${x.input_tokens ?? "—"} / ${x.output_tokens ?? "—"}</td></tr>`).join("")}</tbody></table>` : `<div class="hint">No new model calls: results were cached from the previous read.</div>`}</div></details>`;
+       ${calls.length ? `<table style="margin-top:8px"><thead><tr><th>Task</th><th>Model</th><th>Latency</th><th>Tokens in / out</th></tr></thead><tbody>${calls.map(x => `<tr><td class="mono">${esc(x.task)}</td><td>${esc(x.model)}</td><td>${x.latency_ms} ms</td><td>${x.input_tokens ?? "—"} / ${x.output_tokens ?? "—"}</td></tr>`).join("")}</tbody></table>` : `<div class="hint">No new model calls: results were cached from the previous read.</div>`}</div></details>` + `</details>`;
 }
 
 async function runApp(cid) {
@@ -554,6 +581,13 @@ $("#modal").onclick = () => $("#modal").style.display = "none";
 
 // ------------------------------------------------------------------ new application (upload)
 const SLOTS = [["id_card", "ID card"], ["driving_licence", "Driving licence"], ["vehicle_registration", "Vehicle registration certificate"]];
+async function useExample(cid) {
+  try {
+    const ex = await api(`/api/examples/${cid}`, {method: "POST"});
+    state.draft = {files: ex.files, names: ex.names, prefill: null, typed: ex.form, policy_start: ex.policy_start};
+    await readDocs();
+  } catch (e) { toast(e.message); }
+}
 function viewNew() {
   const dr = state.draft;
   const uploadsOn = !state.status || state.status.uploads;
@@ -563,19 +597,22 @@ function viewNew() {
     <label class="btn">${dr.files[k] ? "Replace" : "Choose file"}<input type="file" accept=".pdf,.jpg,.jpeg,.png" hidden onchange="pickFile(this.files[0],'${k}')"></label></div>`;
   const pf = dr.prefill;
   const start = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
-  const formHtml = !pf ? "" : `<h2>Form filled from the documents</h2>
-    <div class="sub" style="margin-bottom:10px">The applicant only confirms. Every value shows why it can be trusted; edit any field to see the checks catch a typo.</div>
+  const formHtml = !pf ? "" : `<h2>2 · Confirm the application form</h2>
+    <div class="sub" style="margin-bottom:10px">We filled the form from the documents. The applicant only confirms; every value shows where it came from.</div>
     <div class="row" style="margin-bottom:12px;gap:6px">${pf.documents.map(d => `${esc(d.requested)}: ${d.doc_type === d.slot ? pill("✓ " + d.recognised, "p-ok") : pill("✗ got " + (d.recognised || "an unrecognised document"), "p-bad")}`).join(" &nbsp; ")}</div>
     <div class="card"><div class="form">${Object.entries(pf.form).map(([k, v]) => `<label>${FIELD[k]} <span class="src">${v ? fstatus(v.status) + " from " + esc(DOC_LABEL[v.source]) : pill("not found", "p-mute")}</span>
-      <input id="ff-${k}" value="${esc(v ? fval(k, v.value) : "")}"></label>`).join("")}
-      <label>Policy start <span class="src">chosen by the applicant</span><input id="ff-policy_start" type="date" value="${start}"></label></div>
-      <div class="row" style="margin-top:14px"><button class="btn primary" id="submitBtn" onclick="submitNew()">Submit application</button><span class="hint">Runs the same checks as the sample applications.</span></div></div>`;
-  $("#main").innerHTML = `<h1>New application</h1>
-    <div class="sub">Upload three documents. Use synthetic or test documents only — never real customer documents in a demo.
-      Sample files to try: ${["A", "B", "C"].map(c => `<a href="#/app/${c}">application ${c}</a>`).join(", ")} (open a document link there and download it).</div>
-    ${uploadsOn ? "" : `<div class="banner b-warn">Uploads are disabled on this deployment.</div>`}
-    <div class="slots" style="margin-top:16px">${SLOTS.map(slot).join("")}</div>
-    <div class="row" style="margin-top:14px"><button class="btn primary" id="readBtn" onclick="readDocs()" ${Object.keys(dr.files).length ? "" : "disabled"}>Read documents</button>
+      <input id="ff-${k}" value="${esc(dr.typed && dr.typed[k] != null ? fval(k, dr.typed[k]) : v ? fval(k, v.value) : "")}"></label>`).join("")}
+      <label>Policy start <span class="src">chosen by the applicant</span><input id="ff-policy_start" type="date" value="${dr.policy_start || start}"></label></div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="submitBtn" onclick="submitNew()">Submit and check</button><span class="hint">We then check the documents against each other and against the form.</span></div></div>`;
+  $("#main").innerHTML = `<h1>Motor insurance certificate</h1>
+    <div class="sub">Add the applicant's three documents. We read them, fill in the form, check everything against each other and either issue the certificate or tell you exactly what a person should look at.</div>
+    ${uploadsOn ? "" : `<div class="banner b-warn">Uploads are disabled on this deployment: use an example.</div>`}
+    <div class="card" style="margin-top:14px"><b>No documents at hand? Try an example</b>
+      <div class="examples">${(state.examples || []).map(e => `<button class="btn" onclick="useExample('${e.id}')">${esc(e.label)}</button>`).join("")}</div>
+      <div class="hint" style="margin-top:6px">Examples use synthetic documents. Use only synthetic or test files if you upload your own.</div></div>
+    <h2>1 · Add the documents</h2>
+    <div class="slots">${SLOTS.map(slot).join("")}</div>
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="readBtn" onclick="readDocs()" ${Object.keys(dr.files).length ? "" : "disabled"}>Read the documents</button>
       <button class="btn" onclick="state.draft={files:{},names:{},prefill:null};viewNew()">Clear</button></div>${formHtml}`;
 }
 function dropFile(e, k) { e.preventDefault(); e.currentTarget.classList.remove("drag"); if (e.dataTransfer.files[0]) pickFile(e.dataTransfer.files[0], k); }
@@ -590,7 +627,7 @@ async function pickFile(file, k) {
 async function readDocs() {
   const b = $("#readBtn"); b.disabled = true; b.innerHTML = `<span class="spin"></span> Reading…`;
   try { state.draft.prefill = await api("/api/prefill", {method: "POST", body: JSON.stringify({files: state.draft.files})}); viewNew(); }
-  catch (e) { toast(e.message); b.disabled = false; b.textContent = "Read documents"; }
+  catch (e) { toast(e.message); b.disabled = false; b.textContent = "Read the documents"; }
 }
 async function submitNew() {
   const form = {}; for (const k of Object.keys(state.draft.prefill.form)) form[k] = $(`#ff-${k}`).value;
@@ -599,7 +636,7 @@ async function submitNew() {
     const r = await api("/api/applications/new", {method: "POST", body: JSON.stringify({files: state.draft.files, form,
       policy_start: $("#ff-policy_start").value, reviewer: reviewer()})});
     state.draft = {files: {}, names: {}, prefill: null}; await loadApps(); location.hash = `#/app/${r.case_id}`;
-  } catch (e) { toast(e.message); b.disabled = false; b.textContent = "Submit application"; }
+  } catch (e) { toast(e.message); b.disabled = false; b.textContent = "Submit and check"; }
 }
 
 // ------------------------------------------------------------------ operator queue and audit
@@ -633,6 +670,12 @@ async function viewAudit() {
 // ------------------------------------------------------------------ 06 · MeetLog
 const SPK_COLORS = ["#1f4e79", "#9e2b33", "#1e7f4f", "#8a5a00", "#5b3f8c", "#2f6f7a"];
 function initials(n) { return n.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase(); }
+const exampleCard = (title, items) => `<div class="card" style="margin-top:14px"><b>${title}</b><div class="examples">${items.map(([l, js]) => `<button class="btn" onclick="${js}">${esc(l)}</button>`).join("")}</div>
+  <div class="hint" style="margin-top:6px">Examples are synthetic files. You can also add your own below.</div></div>`;
+async function loadExample(path) { try { return await api(`/api/examples/${path}`, {method: "POST"}); } catch (e) { toast(e.message); return null; } }
+const uploadHint = (what, folder, label, accept, onchange) => `<div class="card" style="margin-top:14px;text-align:center;padding:28px">
+  <b>Upload ${what}</b><div class="hint" style="margin:6px 0 14px">Nothing is pre-loaded. Examples are in the <a href="/api/samples.zip" download>sample pack</a>, folder <span class="mono">${folder}</span>.</div>
+  <label class="btn primary">${label}<input type="file" accept="${accept}" hidden onchange="${onchange}"></label></div>`;
 async function loadMeetings() { state.meetings = (await api("/api/meetings")).meetings; }
 
 async function viewMeet(mid) {
@@ -640,10 +683,9 @@ async function viewMeet(mid) {
   if (!mid) mid = (state.meetings.find(m => m.source === "sample" && /steering/.test(m.file)) || state.meetings[0] || {}).id;
   const picker = `<div class="row" style="margin-top:14px;gap:8px">${state.meetings.map(m => `<button class="btn ${m.id === mid ? "primary" : ""}" onclick="location.hash='#/meet/${encodeURIComponent(m.id)}'">${m.source === "upload" ? "⬆ " : ""}${esc(m.title)} ${m.status ? pill(m.status === "APPROVED" ? "approved" : "draft", m.status === "APPROVED" ? "p-ok" : "p-warn") : ""}</button>`).join("")}
     <label class="btn">Upload transcript (.vtt / .txt)<input type="file" accept=".vtt,.txt" hidden onchange="uploadTranscript(this.files[0])"></label></div>`;
-  const head = `<div class="row"><span class="tag">AIUC-002</span>${pill("live demo", "p-ok")}</div>
-    <h1 style="margin-top:8px">06 · MeetLog: meeting to approved protocol</h1>
-    <div class="sub">Teams or Zoom transcript in, draft protocol out. Every item points at the line it came from; the meeting owner edits and approves before anything is shared.</div>${picker}`;
-  if (!mid) { $("#main").innerHTML = head + `<div class="empty">No transcripts.</div>`; return; }
+  const head = `<h1>Meeting minutes</h1>
+    <div class="sub">Add a Teams or Zoom transcript. We draft the minutes: who attended, what was decided, who does what by when. Every item points at the line it came from. The meeting owner edits and approves before anything is shared.</div>${picker}`;
+  if (!mid) { $("#main").innerHTML = head + exampleCard("No transcript at hand? Try an example", [["A clean meeting", "meetExample('steering')"], ["A meeting with gaps", "meetExample('backlog')"]]) + uploadHint("a Teams or Zoom transcript (.vtt or .txt)", "06-meetings", "Upload transcript", ".vtt,.txt", "uploadTranscript(this.files[0])"); return; }
   const data = await api(`/api/meetings/${encodeURIComponent(mid)}`);
   state.meet = data;
   const t = data.transcript, m = data.meeting;
@@ -651,11 +693,11 @@ async function viewMeet(mid) {
   const checks = (m && m.checks) || [];
   const consent = t.consent_notice;
   const steps = [
-    ["Bot joins the call", consent ? "Recording notice shown" : "No recording notice in transcript", consent ? "ok" : "warn"],
-    ["Speech to text", `${t.segments.length} lines · ${t.speakers.length} speakers · ${t.words} words`, "ok"],
-    ["AI drafts protocol", m ? `${m.versions.draft_seconds} s · ${checks.filter(c => c.result !== "pass").length} flag(s)` : "not drafted yet", m ? (checks.some(c => c.result === "fail") ? "bad" : checks.some(c => c.result === "warn") ? "warn" : "ok") : "idle"],
+    ["Recording notice", consent ? "Shown in the transcript" : "Missing from the transcript", consent ? "ok" : "warn"],
+    ["Transcript read", `${t.segments.length} lines · ${t.speakers.length} speakers · ${t.words} words`, "ok"],
+    ["Draft minutes", m ? `${m.versions.draft_seconds} s · ${checks.filter(c => c.result !== "pass").length} flag(s)` : "not drafted yet", m ? (checks.some(c => c.result === "fail") ? "bad" : checks.some(c => c.result === "warn") ? "warn" : "ok") : "idle"],
     ["Owner approves", m ? (m.status === "APPROVED" ? `${esc(m.approved_by)} · ${m.edits} edit(s)` : "awaiting owner") : "—", m ? (m.status === "APPROVED" ? "ok" : "warn") : "idle"],
-    ["Archive & tasks", m && m.status === "APPROVED" ? "PDF, Markdown, actions CSV" : "after approval", m && m.status === "APPROVED" ? "ok" : "idle"],
+    ["Share", m && m.status === "APPROVED" ? "PDF, Markdown, task list" : "after approval", m && m.status === "APPROVED" ? "ok" : "idle"],
   ];
   const flow = `<div class="flow" style="grid-template-columns:repeat(5,1fr)">${steps.map(([h, d, s], i) => `<div class="step ${s}"><div class="h"><span class="n">0${i + 1}</span>${h}</div><div class="d">${d}</div></div>`).join("")}</div>`;
   const transcript = `<div class="card transcript"><div class="row" style="justify-content:space-between"><b>Transcript</b><span class="hint">${esc(t.when || "")}</span></div>
@@ -663,8 +705,8 @@ async function viewMeet(mid) {
       <div><div class="who"><b>${esc(s.speaker)}</b> <span class="mono hint">${s.ts}</span></div><div>${esc(s.text)}</div></div></div>`).join("")}</div>`;
   let right;
   if (!m) {
-    right = `<div class="card"><b>No protocol yet</b><div class="hint" style="margin:6px 0 12px">The model reads the transcript and drafts participants, discussed points, decisions, actions with owners and deadlines, and open questions.</div>
-      <button class="btn primary" id="draftBtn" onclick="draftMeeting('${esc(mid)}')">Draft protocol</button></div>`;
+    right = `<div class="card"><b>No minutes yet</b><div class="hint" style="margin:6px 0 12px">The model reads the transcript and drafts participants, discussed points, decisions, actions with owners and deadlines, and open questions.</div>
+      <button class="btn primary" id="draftBtn" onclick="draftMeeting('${esc(mid)}')">Draft the minutes</button></div>`;
   } else {
     right = protocolCard(mid, m, checks);
   }
@@ -737,6 +779,9 @@ async function approveMeeting(mid) {
     toast("Protocol approved"); await viewMeet(mid);
   } catch (e) { toast(e.message); }
 }
+async function meetExample(name) {
+  const r = await loadExample(`meeting/${name}`); if (r) location.hash = `#/meet/${encodeURIComponent(r.id)}`;
+}
 async function uploadTranscript(file) {
   if (!file) return;
   try {
@@ -774,28 +819,40 @@ async function viewDamage() {
   const r = await api("/api/photos/report");
   const j = r.job, pct = j.total ? Math.round(j.done / j.total * 100) : 0;
   const acc = r.accuracy, a = x => x == null ? "—" : Math.round(x * 100) + "%";
-  const head = `<div class="row"><span class="tag">AIUC-011</span>${pill("live demo", "p-ok")}</div>
-    <h1 style="margin-top:8px">04 · Damage grouping: incident photos to a damage report</h1>
-    <div class="sub">A vision model reads every archived incident photo into a fixed schema: side, damaged parts, severity, plate, colour. Code aggregates per batch and per vehicle.</div>
+  const head = `<h1>Damage report</h1>
+    <div class="sub">Add photos of damaged cars. We read each photo (which side, which parts, how badly) and build a report per vehicle. The report also includes 42 photos of earlier claims.</div>
+    ${exampleCard("No photos at hand? Try an example", [["Four damaged cars", "damageExample()"]])}
+    <div class="card row" style="margin-top:14px;justify-content:space-between"><div><b>Or add photos of one vehicle</b><div class="hint">Each upload becomes one vehicle in the report. Then press the button on the right of the status line.</div></div>
+      <div class="row"><input id="dmgPlate" placeholder="plate (optional)" style="width:130px"><label class="btn">Choose photos<input type="file" accept="${PHOTO_PICK}" multiple hidden onchange="uploadDamage([...this.files])"></label></div></div>
     <div class="card row" style="margin-top:14px;justify-content:space-between">
       <div><b>${r.analysed} of ${r.total}</b> photos analysed · model <span class="mono">${esc(r.model)}</span>
         ${j.running ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="hint">${j.done} / ${j.total}…</div>` : j.error ? `<div class="hint" style="color:var(--bad)">${esc(j.error)}</div>` : j.finished ? `<div class="hint">last batch ${((j.finished - j.started)).toFixed(1)} s · results cached per photo and model</div>` : ""}</div>
-      <button class="btn primary" id="batchBtn" onclick="runBatch()" ${j.running ? "disabled" : ""}>${j.running ? `<span class="spin"></span> Analysing…` : r.analysed ? "Re-run batch" : `Analyse ${r.total} photos`}</button></div>`;
+      <button class="btn primary" id="batchBtn" onclick="runBatch()" ${j.running ? "disabled" : ""}>${j.running ? `<span class="spin"></span> Analysing…` : r.analysed ? "Analyse again" : `Analyse the photos`}</button></div>`;
   if (j.running) setTimeout(() => { if (location.hash.startsWith("#/damage")) viewDamage(); }, 700);
-  if (!r.analysed) { $("#main").innerHTML = head + `<div class="empty">Run the batch to see the damage distribution and per-vehicle reports.</div>`; return; }
+  if (!r.analysed) { $("#main").innerHTML = head + `<div class="empty">Add photos or try the example above, then analyse them.</div>`; return; }
   const dist = `<div class="grid3" style="margin-top:14px">
     <div class="card"><b>Photos by side</b><div class="bars">${bars(r.by_side)}</div></div>
     <div class="card"><b>Photos by severity</b><div class="bars">${bars(r.by_severity, SEV_COL)}</div></div>
-    <div class="card"><b>Accuracy against labels</b><div class="hint" style="margin:2px 0 8px">${r.labelled} labelled photos · the KPI a pilot measures first</div>
+    <div class="card"><b>In short</b><div style="margin-top:8px;font-size:15px"><b>${r.vehicles.length}</b> vehicles · <b>${r.analysed}</b> photos<br><b>${r.vehicles.filter(v => v.severity === "severe").length}</b> severely damaged · <b>${r.vehicles.filter(v => v.severity === "moderate").length}</b> moderately</div></div></div>
+    <details class="expert"><summary>Details for experts: accuracy against the labelled photos</summary><div class="card"><div class="hint" style="margin:2px 0 8px">${r.labelled} labelled photos · the first number a pilot measures</div>
       <div class="kv"><dt>Side</dt><dd><b>${a(acc.side)}</b></dd><dt>Severity</dt><dd><b>${a(acc.severity)}</b></dd><dt>Parts (overlap)</dt><dd><b>${a(acc.parts)}</b></dd></div>
-      ${r.model.startsWith("mock") ? `<div class="hint" style="margin-top:8px">Offline mock reads the labels, so 100% here only proves the plumbing. With Claude the same numbers measure the model.</div>` : ""}</div></div>`;
+      ${r.model.startsWith("mock") ? `<div class="hint" style="margin-top:8px">The offline mock reads the labels, so 100% only proves the plumbing. With a real model the same numbers measure the model.</div>` : ""}</div></details>`;
   const veh = r.vehicles.map(v => `<div class="card vcard">
     <div>${carSvg(v.sides, 92)}</div>
     <div style="min-width:0"><div class="row" style="justify-content:space-between"><b>${esc(v.claim_id)}</b>${pill(v.severity, SEV_PILL[v.severity])}</div>
-      <div class="hint">${esc(v.vehicle)} · ${esc(v.colour)} · <span class="mono">${esc(v.plate)}</span> · ${fmtDate(v.date)}</div>
+      <div class="hint">${v.uploaded ? "⬆ uploaded · " : ""}${esc(v.vehicle)} ${v.colour ? "· " + esc(v.colour) + " ·" : ""} <span class="mono">${esc(v.plate || "no plate")}</span> · ${fmtDate(v.date)}</div>
       <table style="margin-top:6px"><tbody>${Object.entries(v.sides).map(([s, x]) => `<tr><td style="width:56px">${esc(s)}</td><td>${pill(x.severity, SEV_PILL[x.severity])}</td><td class="hint">${esc(x.parts.join(", ") || "—")}</td></tr>`).join("")}</tbody></table>
       <div class="thumbs">${v.photos.map(p => `<img src="${thumb(p, 160)}" loading="lazy" onclick="zoom('/api/photos/file/${p}')">`).join("")}</div></div></div>`).join("");
-  $("#main").innerHTML = head + dist + `<h2>Per-vehicle damage report <span class="count">${r.vehicles.length}</span></h2>${sevLegend()}<div class="vgrid">${veh}</div>`;
+  $("#main").innerHTML = head + dist + `<h2>Damage by vehicle <span class="count">${r.vehicles.length}</span></h2>${sevLegend()}<div class="vgrid">${veh}</div>`;
+}
+async function damageExample() {
+  if (!await loadExample("damage/all")) return;
+  await runBatch();
+}
+async function uploadDamage(files) {
+  if (!files.length) return;
+  try { await postPhotos(files, ($("#dmgPlate") || {}).value || ""); toast(`${files.length} photo(s) uploaded: run the batch to analyse them`); await viewDamage(); }
+  catch (e) { toast(e.message); }
 }
 async function runBatch() {
   try { await api(`/api/photos/batch?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); await viewDamage(); }
@@ -803,33 +860,78 @@ async function runBatch() {
 }
 
 // ------------------------------------------------------------------ 03 · duplicate photos
+const PHOTO_PICK = "image/jpeg,image/png";
+async function postPhotos(files, plate) {
+  let cid = "";
+  for (const f of files) {
+    const r = await fetch(`/api/photos/upload?filename=${encodeURIComponent(f.name)}&plate=${encodeURIComponent(plate || "")}&claim=${encodeURIComponent(cid)}`, {method: "POST", body: f});
+    const data = await r.json(); if (!r.ok) throw new Error(data.error);
+    cid = data.claim_id;
+  }
+  return cid;
+}
+function dupNew(ib) {
+  return exampleCard("No photos at hand? Try an example", [["A copy of another car's photo", "dupExample('5501')"], ["The same car, re-saved", "dupExample('5502')"], ["A look-alike, not a copy", "dupExample('5503')"]])
+  + `<div class="card" style="margin-top:14px"><b>Or add your own</b><div class="hint" style="margin:4px 0 12px">Enter the plate from the claim form and add one or more photos (JPG or PNG).</div>
+    <div class="form"><label>Plate on the claim form <input id="newPlate" placeholder="10-NH-428"></label>
+    <label>Photos (JPG or PNG) <input id="newPhotos" type="file" accept="${PHOTO_PICK}" multiple></label></div>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="newClaimBtn" onclick="createClaim()">Create claim</button></div></div>`;
+}
+async function dupExample(name) {
+  const r = await loadExample(`photo/${name}`); if (!r) return;
+  try { await api(`/api/photos/claims/${r.claim_id}/check?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); } catch (e) { toast(e.message); }
+  location.hash = `#/dup/${r.claim_id}`; if (location.hash === `#/dup/${r.claim_id}`) route();
+}
+async function createClaim() {
+  const files = [...$("#newPhotos").files]; if (!files.length) return toast("Choose at least one photo");
+  const b = $("#newClaimBtn"); b.disabled = true; b.innerHTML = `<span class="spin"></span> Uploading…`;
+  try { const cid = await postPhotos(files, $("#newPlate").value.trim()); location.hash = `#/dup/${encodeURIComponent(cid)}`; }
+  catch (e) { toast(e.message); b.disabled = false; b.textContent = "Create claim"; }
+}
+async function addPhotos(cid, files) {
+  if (!files.length) return;
+  try {
+    for (const f of files) {
+      const r = await fetch(`/api/photos/upload?filename=${encodeURIComponent(f.name)}&claim=${encodeURIComponent(cid)}`, {method: "POST", body: f});
+      const data = await r.json(); if (!r.ok) throw new Error(data.error);
+    }
+    await viewDup(cid);
+  } catch (e) { toast(e.message); }
+}
+async function archiveClaim(cid) {
+  try { const r = await api(`/api/photos/claims/${encodeURIComponent(cid)}/archive?actor=${encodeURIComponent(reviewer())}`, {method: "POST"});
+    toast(`Added to the archive (${r.archive_size} photos). Upload a mirrored copy as a new claim to see it caught.`); await viewDup(cid); }
+  catch (e) { toast(e.message); }
+}
 async function viewDup(cid) {
   const ib = await api("/api/photos/inbox");
-  if (!cid) cid = (ib.claims[0] || {}).claim_id;
+  const isNew = cid === "new" || (!cid && !ib.claims.length);
+  if (!cid && ib.claims.length) cid = ib.claims[ib.claims.length - 1].claim_id;
   const list = `<div class="card" style="padding:8px">${ib.claims.map(c => `<button class="nav ${c.claim_id === cid ? "active" : ""}" onclick="location.hash='#/dup/${esc(c.claim_id)}'">
-      <div class="t"><span>${c.source === "uploads" ? "⬆ " : ""}${esc(c.claim_id)}</span>${c.checked ? (c.matches ? pill(`${c.matches} match`, "p-bad") : pill("no match", "p-ok")) : pill("not checked", "p-mute")}</div>
-      <div class="s">${esc(c.vehicle || "uploaded photo")} · <span class="mono">${esc(c.plate || "—")}</span></div></button>`).join("")}
-    <label class="btn" style="display:block;text-align:center;margin-top:8px">Upload a photo<input type="file" accept=".jpg,.jpeg,.png" hidden onchange="uploadPhoto(this.files[0])"></label></div>`;
-  const head = `<div class="row"><span class="tag">AIUC-011</span>${pill("live demo", "p-ok")}</div>
-    <h1 style="margin-top:8px">03 · Duplicate incident photos</h1>
-    <div class="sub">Each new claim photo is compared with all ${ib.archive} archived photos, also as a mirror image. A match needs hundreds of keypoints that agree on one geometry, so crops and resizes are still caught. The system prioritises; a claims expert decides.</div>`;
-  if (!cid) { $("#main").innerHTML = head + `<div class="empty">No claims in the inbox.</div>`; return; }
+      <div class="t"><span>${esc(c.claim_id)}</span>${c.checked ? (c.matches ? pill(`${c.matches} match`, "p-bad") : pill("no match", "p-ok")) : pill("not checked", "p-mute")}</div>
+      <div class="s">${c.photos.length} photo(s) · <span class="mono">${esc(c.plate || "—")}</span>${c.archived ? " · in archive" : ""}</div></button>`).join("")}
+    <button class="btn ${isNew ? "primary" : ""}" style="display:block;width:100%;margin-top:8px" onclick="location.hash='#/dup/new'">+ New claim</button></div>`;
+  const head = `<h1>Reused photo check</h1>
+    <div class="sub">Add the photos of a new claim. We compare each one with ${ib.archive} photos from earlier claims, even if it was mirrored, cropped or resized. A match is only a warning: a person decides what it means.</div>`;
+  if (isNew || !cid) { $("#main").innerHTML = head + `<div class="dupgrid"><div>${list}</div><div>${dupNew(ib)}</div></div>`; return; }
   const d = await api(`/api/photos/claims/${encodeURIComponent(cid)}`);
   const c = d.claim, res = d.result;
   const photosOf = c.photos.map(p => `${d.source}/${p}`);
   const claimCard = `<div class="card"><div class="row" style="justify-content:space-between"><div><b>${esc(c.claim_id)}</b> <span class="hint">· filed ${fmtDate(c.date)}</span></div>
       <button class="btn primary" id="dupBtn" onclick="checkDup('${esc(cid)}')">${res ? "Re-check" : "Check against archive"}</button></div>
     <div class="hint" style="margin-top:4px">${esc(c.vehicle || "")} ${c.colour ? "· " + esc(c.colour) : ""} · plate on claim form <span class="mono">${esc(c.plate || "—")}</span></div>
-    ${c.story && res ? `<div class="hint" style="margin-top:4px"><b>Demo scenario:</b> ${esc(c.story)}</div>` : ""}
-    <div class="thumbs">${photosOf.map(p => `<img src="${thumb(p)}" style="height:110px" onclick="zoom('/api/photos/file/${p}')">`).join("")}</div></div>`;
-  let body = "";
+    <div class="thumbs">${photosOf.map(p => `<img src="${thumb(p)}" style="height:110px" onclick="zoom('/api/photos/file/${p}')">`).join("")}</div>
+    ${c.archived ? `<div class="hint" style="margin-top:8px">${pill("in the archive", "p-info")} later claims are checked against these photos too.</div>` : `<div class="row" style="margin-top:10px">
+      <label class="btn">Add photos<input type="file" accept="${PHOTO_PICK}" multiple hidden onchange="addPhotos('${esc(cid)}', [...this.files])"></label>
+      <button class="btn" onclick="archiveClaim('${esc(cid)}')" title="Copy the photos into the reference archive">Add to archive</button></div>`}</div>`;
+  let body = "", verdictHtml = "";
   if (res) {
     body = res.photos.map(ph => {
       const m = ph.match;
-      const short = `<table><thead><tr><th>Archive photo</th><th>Claim</th><th>Agreeing keypoints</th><th>Hash distance</th></tr></thead><tbody>${ph.shortlist.map(s =>
+      const short = `<table><thead><tr><th>Archive photo</th><th>Claim</th><th>Matching points</th><th>Simple fingerprint distance</th></tr></thead><tbody>${ph.shortlist.map(s =>
         `<tr><td class="mono">${esc(s.archive.split("/").pop())}${s.mirrored ? ` <span class="hint">(mirrored)</span>` : ""}</td><td>${esc(s.claim_id)}</td><td><b>${s.inliers}</b></td><td>${s.hash_distance}/64</td></tr>`).join("")}</tbody></table>
         <div class="hint" style="margin-top:6px">A match needs ≥ 200 agreeing keypoints (policy parameter). The perceptual hash alone misses mirrored and cropped copies: compare the distances.</div>`;
-      if (!m) return `<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>${esc(ph.photo.split("/").pop())}</b>${pill("No match in archive", "p-ok")}</div>
+      if (!m) return `<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>${esc(ph.photo.split("/").pop())}</b>${pill("No match", "p-ok")}</div>
         <div class="hint" style="margin:4px 0 10px">fingerprint <span class="mono">${esc(ph.fingerprint)}</span> · compared with ${ph.archive_size} archive photos</div>${short}</div>`;
       return `<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>${esc(ph.photo.split("/").pop())} ↔ ${esc(m.archive.split("/").pop())}</b>
           ${pill(m.same_vehicle ? "Same vehicle, same damage" : "Photo from another vehicle's claim", m.same_vehicle ? "p-warn" : "p-bad")}</div>
@@ -841,27 +943,20 @@ async function viewDup(cid) {
         <details><summary>Shortlist (top 5 of ${ph.archive_size}) · fingerprint ${esc(ph.fingerprint)}</summary>${short}</details></div>`;
     }).join("");
     const nm = res.photos.filter(p => p.match).length;
-    body = `<div class="banner ${nm ? "b-warn" : "b-ok"}"><b>${nm ? "Prioritised for expert review" : "No duplicate found"}</b>
-      <div>${nm ? `${nm} photo(s) match the archive. The claim is not rejected: the expert gives each finding a verdict.` : "Every photo was compared with the archive, including mirrored copies."} · checked ${fmtTime(res.checked_at)}</div></div>` + body;
-    if (d.findings.length) body += `<h2>Findings for the claims expert</h2>` + d.findings.map(findingCard).join("");
+    const ms = res.photos.filter(p => p.match);
+    verdictHtml = nm ? `<div class="verdict v-warn"><div class="ico">!</div><div><h1>Possible reused photo</h1><div>The claim is not rejected: an expert decides what the match means.<ul>${ms.map(ph => {
+        const m = ph.match, e = m.edits.length ? ` (${m.edits.join(" and ")}ed)`.replace("mirrored", "mirrored").replace("cropped", "cropped") : "";
+        return `<li>This photo looks like one from claim <b>${esc(m.claim.claim_id)}</b> (${fmtDate(m.claim.date)}), ${m.same_vehicle ? "the same vehicle" : "a different vehicle"}${m.edits.length ? ", " + esc(m.edits.join(" + ")) : ""}</li>`; }).join("")}</ul></div></div></div>`
+      : `<div class="verdict v-ok"><div class="ico">✓</div><div><h1>No match found</h1><div>Every photo was compared with the archive, including mirrored copies. Nothing looks reused.</div></div></div>`;
+    if (d.findings.length) body += `<h2>Your decision</h2>` + d.findings.map(findingCard).join("");
   }
-  $("#main").innerHTML = head + `<div class="dupgrid"><div>${list}</div><div>${claimCard}${body}</div></div>`;
+  $("#main").innerHTML = head + `<div class="dupgrid"><div>${list}</div><div>${verdictHtml}${claimCard}${body}</div></div>`;
 }
 async function checkDup(cid) {
   const b = $("#dupBtn"); b.disabled = true; b.innerHTML = `<span class="spin"></span> Comparing…`;
   try { await api(`/api/photos/claims/${encodeURIComponent(cid)}/check?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); await viewDup(cid); }
   catch (e) { toast(e.message); b.disabled = false; b.textContent = "Check against archive"; }
 }
-async function uploadPhoto(file) {
-  if (!file) return;
-  const plate = prompt("Plate number on the claim form (optional)", "") || "";
-  try {
-    const r = await fetch(`/api/photos/upload?filename=${encodeURIComponent(file.name)}&plate=${encodeURIComponent(plate)}`, {method: "POST", body: file});
-    const data = await r.json(); if (!r.ok) throw new Error(data.error);
-    location.hash = `#/dup/${encodeURIComponent(data.claim_id)}`;
-  } catch (e) { toast(e.message); }
-}
-
 // ------------------------------------------------------------------ 07 · legal acts
 const CL_STATUS = {conflict: ["conflict", "p-bad"], consistent: ["matches an act", "p-ok"], new: ["new provision", "p-info"]};
 const pct = x => Math.round(x * 100) + "%";
@@ -874,14 +969,14 @@ async function viewLegal(did) {
   const L = await api("/api/legal/drafts");
   if (!did) did = (L.drafts[0] || {}).id;
   const picker = `<div class="row" style="margin-top:14px;gap:8px">${L.drafts.map(d => `<button class="btn ${d.id === did ? "primary" : ""}" onclick="location.hash='#/legal/${esc(d.id)}'">${d.source === "upload" ? "⬆ " : ""}${esc(d.title)} ${d.analysed ? pill(d.conflicts ? `${d.conflicts} flag(s)` : "no conflicts", d.conflicts ? "p-bad" : "p-ok") : ""}</button>`).join("")}
-    <button class="btn" onclick="$('#pasteBox').style.display='block'">Paste a draft</button></div>
+    <button class="btn" onclick="$('#pasteBox').style.display='block'">Paste a draft</button>
+    <label class="btn">Upload .txt<input type="file" accept=".txt" hidden onchange="uploadDraft(this.files[0])"></label></div>
     <div class="card" id="pasteBox" style="display:none;margin-top:10px"><b>Paste a draft act</b><div class="hint" style="margin:2px 0 8px">First line is the title; number each clause, e.g. <span class="mono">3.2. Compensation shall be paid within 30 working days…</span></div>
       <textarea id="pasteText" style="width:100%;min-height:160px;font:inherit;font-size:13px;padding:8px;border:1px solid var(--line);border-radius:8px"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn primary" onclick="pasteDraft()">Save draft</button><button class="btn" onclick="$('#pasteBox').style.display='none'">Cancel</button></div></div>`;
-  const head = `<div class="row"><span class="tag">AIUC-004</span>${pill("live demo", "p-ok")}</div>
-    <h1 style="margin-top:8px">07 · Legal act analysis assistant</h1>
-    <div class="sub">A lawyer pastes a draft act. Every clause is searched against the register of ${L.acts} earlier acts; terms, amounts and rates are compared by rule, not by the model; each suggested change carries its source. Not a formal legal opinion: the lawyer approves the final text.</div>${picker}`;
-  if (!did) { $("#main").innerHTML = head + `<div class="empty">No drafts.</div>`; return; }
+  const head = `<h1>Draft act review</h1>
+    <div class="sub">Paste or upload a draft act. We look for similar earlier acts among ${L.acts}, and compare deadlines, amounts and rates clause by clause. Each suggested change names its source. This is not a legal opinion: the lawyer approves the final text.</div>${picker}`;
+  if (!did) { $("#main").innerHTML = head + exampleCard("No draft at hand? Try an example", [["Draft Decision No. 47", "legalExample('decision-47')"], ["Draft Rule CM-03", "legalExample('rule-cm-03')"]]) + uploadHint("a draft act (.txt) or paste one", "07-legal", "Upload .txt", ".txt", "uploadDraft(this.files[0])"); return; }
   const d = await api(`/api/legal/${encodeURIComponent(did)}`);
   const r = d.result, dr = d.draft;
   const byNo = r ? Object.fromEntries(r.clauses.map(c => [c.no, c])) : {};
@@ -933,6 +1028,16 @@ async function analyseDraft(did) {
   try { await api(`/api/legal/${encodeURIComponent(did)}/analyse?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); await viewLegal(did); }
   catch (e) { toast(e.message); b.disabled = false; b.textContent = "Analyse draft"; }
 }
+async function legalExample(name) {
+  const r = await loadExample(`legal/${name}`); if (!r) return;
+  try { await api(`/api/legal/${r.id}/analyse?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); } catch (e) { toast(e.message); }
+  location.hash = `#/legal/${r.id}`; if (location.hash === `#/legal/${r.id}`) route();
+}
+async function uploadDraft(file) {
+  if (!file) return;
+  try { const r = await api("/api/legal/drafts", {method: "POST", body: JSON.stringify({text: await file.text()})}); location.hash = `#/legal/${r.id}`; }
+  catch (e) { toast(e.message); }
+}
 async function pasteDraft() {
   try { const r = await api("/api/legal/drafts", {method: "POST", body: JSON.stringify({text: $("#pasteText").value})}); location.hash = `#/legal/${r.id}`; }
   catch (e) { toast(e.message); }
@@ -940,26 +1045,25 @@ async function pasteDraft() {
 
 // ------------------------------------------------------------------ 05 · ITSM chatbot & agent
 const ITSM_SAMPLES = [
-  ["Forma 4 (slide 19)", "Salam. Forma 4 lazımdır, zərərvuran DQN 77BZ861."],
+  ["Ask for a Forma 4", "Salam. Forma 4 lazımdır, zərərvuran DQN 77BZ861."],
   ["…then the missing fields", "75BG855, 12.09.2026"],
-  ["Forma 4, file damaged", "Forma 4: zərərvuran 79ZU506, zərərçəkən 42EH123, 09.08.2026"],
-  ["Forma 4, not in archive", "Please send Forma 4: at-fault 11AA111, injured 22BB222, 01.10.2026"],
-  ["Plate change (EN)", "How do I change the plate on a contract?"],
+  ["Forma 4 with a damaged file", "Forma 4: zərərvuran 79ZU506, zərərçəkən 42EH123, 09.08.2026"],
+  ["Forma 4 that does not exist", "Please send Forma 4: at-fault 11AA111, injured 22BB222, 01.10.2026"],
+  ["A question in English", "How do I change the plate on a contract?"],
   ["Etibarnamə", "Etibarnamə nömrəsini daxil edəndə 'etibarnamə tapılmadı' xətası çıxır"],
-  ["System error → IT", "DƏİS-də polis sorğusu göndərəndə 504 Gateway Timeout çıxır"],
+  ["A system error (goes to IT)", "DƏİS-də polis sorğusu göndərəndə 504 Gateway Timeout çıxır"],
 ];
 const ROUTE_LABEL = r => r.startsWith("bot:forma4") ? "Bot · Forma 4 dialogue" : r.startsWith("bot:kb") ? "Bot · knowledge base" : r.startsWith("it:") ? "To " + r.slice(3) : "To " + r.split(":")[1];
 function itsmTabs(active) {
-  return `<div class="row" style="margin-top:14px;gap:8px">${[["#/itsm", "Chatbot"], ["#/itsm/kpi", "Tickets & KPIs"], ["#/itsm/agent", "AI agent"]].map(([h, l]) =>
+  return `<div class="row" style="margin-top:14px;gap:8px">${[["#/itsm", "Ask the assistant"], ["#/itsm/kpi", "Ticket insights"], ["#/itsm/agent", "Threads & repeat problems"]].map(([h, l]) =>
     `<button class="btn ${active === h ? "primary" : ""}" onclick="location.hash='${h}'">${l}</button>`).join("")}</div>`;
 }
-const itsmHead = () => `<div class="row"><span class="tag">ITSM</span>${pill("live demo", "p-ok")}</div>
-  <h1 style="margin-top:8px">05 · Knowledge base chatbot &amp; AI agent</h1>
-  <div class="sub">Built on the bureau's service-desk history (397 synthetic tickets with the category mix of the 40,000 analysed). The model classifies; a versioned table routes; answers come from the knowledge base or a template, never from the model's imagination.</div>`;
+const itsmHead = () => `<h1>Service desk assistant</h1>
+  <div class="sub">Staff ask questions in chat. The assistant answers from the knowledge base, hands over the right Forma 4 file, or opens a ticket for the right team, with a summary so nobody has to ask twice. It never makes up an answer.</div>`;
 
-async function viewItsm(tab) {
+async function viewItsm(tab, extra) {
   if (tab === "kpi") return viewItsmKpi();
-  if (tab === "agent") return viewItsmAgent();
+  if (tab === "agent") return viewItsmAgent(extra);
   const s = state.itsmChat;
   const msgs = s ? s.messages.map(m => m.from === "user" ? `<div class="bubble me">${esc(m.text)}</div>` :
     `<div class="bubble ai"><div>${esc(m.text)}</div>
@@ -1014,53 +1118,82 @@ async function viewItsmKpi() {
       <div class="tile"><div class="n" style="color:var(--warn)">${f.not_found}</div><div class="l">Not found · to service desk</div></div>
       <div class="tile"><div class="n bad">${f.broken}</div><div class="l">File damaged · to IT</div></div></div>
     <div class="hint" style="margin-top:8px">${f.asked_for_missing} more Forma 4 tickets lacked a field: the bot asks for it instead of an engineer.</div></div>`;
+  const src = `<div class="card row" style="justify-content:space-between;margin-bottom:14px"><div><b>Ticket history: ${r.source === "upload" ? "uploaded export" : "built-in synthetic history"}</b>
+    <div class="hint">${r.tickets} tickets · ${r.labelled} with a known category${r.labelled ? "" : ": add a <span class=\"mono\">category</span> column to measure accuracy"}. Columns: id, created, insurer, subject, body, category, resolved_minutes.</div></div>
+    <div class="row">${r.source === "upload" ? `<button class="btn" onclick="itsmBuiltin()">Use the built-in history</button>` : ""}
+      ${r.source === "upload" ? "" : `<button class="btn" onclick="ticketsExample()">Try an example export</button>`}
+      <label class="btn primary">Upload ticket export (CSV / JSON)<input type="file" accept=".csv,.json" hidden onchange="itsmUploadTickets(this.files[0])"></label></div></div>`;
   let replay = `<div class="card row" style="justify-content:space-between"><div><b>Replay the history through the bot</b><div class="hint">${r.classified} of ${r.tickets} classified · model <span class="mono">${esc(r.model)}</span>${j.running ? ` · ${j.done}/${j.total}…` : ""}</div>
       ${j.running ? `<div class="progress"><i style="width:${j.total ? j.done / j.total * 100 : 0}%"></i></div>` : ""}</div>
       <button class="btn primary" id="replayBtn" onclick="itsmReplay()" ${j.running ? "disabled" : ""}>${j.running ? `<span class="spin"></span> Classifying…` : r.classified ? "Re-run" : `Classify ${r.tickets} tickets`}</button></div>`;
-  if (r.accuracy != null) {
+  if (r.classified) {
     const a = r.automatable;
     replay += `<div class="grid3" style="margin-top:14px">
       <div class="card tile"><div class="n">${Math.round(a.share * 100)}%</div><div class="l">Self-service potential: tickets the bot would close (correct category, automatable route)</div></div>
-      <div class="card tile"><div class="n">${a.desk_hours} h</div><div class="l">Service-desk time those ${a.tickets} tickets took</div></div>
-      <div class="card tile"><div class="n">${Math.round(r.accuracy * 100)}%</div><div class="l">Classification accuracy against the ticket labels</div></div></div>
+      <div class="card tile"><div class="n">${r.has_minutes ? a.desk_hours + " h" : "—"}</div><div class="l">${r.has_minutes ? `Service-desk time those ${a.tickets} tickets took` : "no resolved_minutes column in the export"}</div></div>
+      <div class="card tile"><div class="n">${r.accuracy == null ? "—" : Math.round(r.accuracy * 100) + "%"}</div><div class="l">Classification accuracy against the ticket labels</div></div></div>
       ${r.model.startsWith("mock") ? `<div class="hint" style="margin-top:6px">Offline mock classifies with the keyword table in the policy file; with Claude the same replay measures the model.</div>` : ""}
-      <div class="card fit" style="margin-top:14px"><table><thead><tr><th>Category</th><th>Precision</th><th>Recall</th></tr></thead><tbody>${Object.entries(r.per_category).map(([c, v]) => `<tr><td>${esc(c)}</td><td>${v.precision == null ? "—" : Math.round(v.precision * 100) + "%"}</td><td>${v.recall == null ? "—" : Math.round(v.recall * 100) + "%"}</td></tr>`).join("")}</tbody></table>
-      ${r.wrong.length ? `<div class="hint" style="margin-top:8px">Misrouted: ${r.wrong.map(w => `${esc(w.id)} “${esc(w.subject)}” ${esc(w.label)} → ${esc(w.predicted)}`).join("; ")}</div>` : ""}</div>`;
+      ${r.accuracy == null ? "" : `<div class="card fit" style="margin-top:14px"><table><thead><tr><th>Category</th><th>Precision</th><th>Recall</th></tr></thead><tbody>${Object.entries(r.per_category).map(([c, v]) => `<tr><td>${esc(c)}</td><td>${v.precision == null ? "—" : Math.round(v.precision * 100) + "%"}</td><td>${v.recall == null ? "—" : Math.round(v.recall * 100) + "%"}</td></tr>`).join("")}</tbody></table>
+      ${r.wrong.length ? `<div class="hint" style="margin-top:8px">Misrouted: ${r.wrong.map(w => `${esc(w.id)} “${esc(w.subject)}” ${esc(w.label)} → ${esc(w.predicted)}`).join("; ")}</div>` : ""}</div>`}`;
   }
   const live = `<h2>Live conversations <span class="count">${st.conversations}</span></h2><div class="card fit">
     <div class="hint">${Object.entries(st.by_status).map(([k, v]) => `${esc(k.replace("_", " "))}: <b>${v}</b>`).join(" · ") || "No conversations yet"}${st.self_service_rate != null ? ` · closed by the bot: <b>${Math.round(st.self_service_rate * 100)}%</b>` : ""}</div>
     ${st.handoffs.length ? `<table style="margin-top:8px"><thead><tr><th>Ticket</th><th>Queue</th><th>Category</th><th>Summary for the engineer</th><th>Opened</th></tr></thead><tbody>${st.handoffs.map(h => `<tr><td class="mono">${esc(h.id)}</td><td>${esc(h.queue)}</td><td>${esc(h.category || "")}</td><td class="wrap">${esc(h.summary)}</td><td>${fmtTime(h.created)}</td></tr>`).join("")}</tbody></table>` : ""}</div>`;
-  $("#main").innerHTML = itsmHead() + itsmTabs("#/itsm/kpi") + `<div class="grid2" style="margin-top:14px">${dist}${f4}</div><h2>Self-service rate</h2>${replay}${live}`;
+  $("#main").innerHTML = itsmHead() + itsmTabs("#/itsm/kpi") + `<div style="margin-top:14px">${src}</div><div class="grid2">${dist}${f4}</div><h2>What the assistant could handle on its own</h2>${replay}${live}`;
 }
+async function ticketsExample() { if (await loadExample("tickets/short")) viewItsmKpi(); }
+async function threadExample() { const r = await loadExample("thread/dais"); if (r) location.hash = `#/itsm/agent/${r.id}`; }
+async function itsmUploadTickets(file) {
+  if (!file) return;
+  try {
+    const r = await fetch(`/api/itsm/tickets?filename=${encodeURIComponent(file.name)}`, {method: "POST", body: file});
+    const d = await r.json(); if (!r.ok) throw new Error(d.error);
+    toast(`${d.tickets} tickets loaded (${d.labelled} with a category)`); viewItsmKpi();
+  } catch (e) { toast(e.message); }
+}
+async function itsmBuiltin() { try { await api("/api/itsm/tickets/builtin", {method: "POST"}); viewItsmKpi(); } catch (e) { toast(e.message); } }
 async function itsmReplay() {
   try { await api(`/api/itsm/replay?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); viewItsmKpi(); } catch (e) { toast(e.message); }
 }
 
-async function viewItsmAgent() {
-  const rc = (await api("/api/itsm/agent/recurring")).clusters;
-  const tid = (rc.find(c => c.thread) || {}).thread;
+async function itsmPasteThread() {
+  try { const r = await api("/api/itsm/agent/threads", {method: "POST", body: JSON.stringify({text: $("#threadText").value, subject: $("#threadSubj").value})});
+    location.hash = `#/itsm/agent/${r.id}`; } catch (e) { toast(e.message); }
+}
+async function viewItsmAgent(want) {
+  const [rcr, thr] = await Promise.all([api("/api/itsm/agent/recurring"), api("/api/itsm/agent/threads")]);
+  const rc = rcr.clusters, threads = thr.threads;
+  const tid = want || (threads[0] || {}).id;
+  const picker = `<div class="row" style="margin-top:14px;gap:8px">${threads.map(t => `<button class="btn ${t.id === tid ? "primary" : ""}" onclick="location.hash='#/itsm/agent/${esc(t.id)}'">${t.source === "pasted" ? "⬆ " : ""}${esc(t.id)} · ${esc(t.subject.slice(0, 40))} <span class="hint">${t.messages} msgs</span></button>`).join("")}
+    <button class="btn" onclick="threadExample()">Try an example thread</button>
+    <button class="btn" onclick="$('#threadBox').style.display='block'">Paste a ticket thread</button></div>
+    <div class="card" id="threadBox" style="display:${threads.length ? "none" : "block"};margin-top:10px"><b>Paste a ticket thread</b>
+      <div class="hint" style="margin:2px 0 8px">One message per line: <span class="mono">[2026-09-01 09:20] Name (role): text</span> (or <span class="mono">09:20 Name: text</span>). Example: <span class="mono">05-itsm/thread-dais-504.txt</span> in the <a href="/api/samples.zip" download>sample pack</a>.</div>
+      <input id="threadSubj" placeholder="Subject (optional)" style="width:100%;margin-bottom:8px">
+      <textarea id="threadText" style="width:100%;min-height:150px;font:inherit;font-size:13px;padding:8px;border:1px solid var(--line);border-radius:8px"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn primary" onclick="itsmPasteThread()">Summarise</button></div></div>`;
   $("#main").innerHTML = itsmHead() + itsmTabs("#/itsm/agent") + `<div class="empty"><span class="spin" style="border-color:var(--brand);border-right-color:transparent"></span></div>`;
-  const sm = tid ? await api(`/api/itsm/agent/summary/${tid}`) : null;
+  const sm = tid ? await api(`/api/itsm/agent/summary/${encodeURIComponent(tid)}`) : null;
   const caps = `<div class="grid3" style="margin-top:14px">
-    <div class="card"><b>Clarification</b><div class="hint">Summarises a long ticket thread for the next engineer</div></div>
-    <div class="card"><b>Cognition</b><div class="hint">Spots recurring incidents and suggests a root cause</div></div>
-    <div class="card"><b>Communication</b><div class="hint">Answers staff in chat, in Azerbaijani or English (Chatbot tab)</div></div></div>`;
+    <div class="card"><b>Summaries</b><div class="hint">Turns a long ticket thread into a short summary for the next engineer</div></div>
+    <div class="card"><b>Repeat problems</b><div class="hint">Spots the same problem reported many times and suggests a cause</div></div>
+    <div class="card"><b>Answers</b><div class="hint">Replies to staff in chat, in Azerbaijani or English</div></div></div>`;
   let sum = "";
   if (sm) {
     const t = sm.ticket, s = sm.summary;
     sum = `<h2>Thread summary · ${esc(t.id)} <span class="count">${sm.words.thread} words → ${sm.words.summary}</span></h2><div class="meetgrid">
       <div class="card transcript">${t.thread.map(m => `<div class="seg" id="th-${m.at.replace(":", "")}"><span class="mono hint" style="flex:none">${esc(m.at)}</span><div><b>${esc(m.who)}</b><div>${esc(m.text)}</div></div></div>`).join("")}</div>
-      <div class="card"><div class="hint">${esc(t.insurer)} · ${esc(t.requester)} · ${fmtTime(t.created)} · model ${esc(sm.model)}</div>
+      <div class="card"><div class="hint">${[t.insurer, t.requester, fmtTime(t.created)].filter(x => x && x !== "—").map(esc).join(" · ")} · model ${esc(sm.model)}</div>
         <div class="psec" style="margin-top:10px"><b>Problem</b><div>${esc(s.problem)}</div></div>
         <div class="psec" style="margin-top:10px"><b>What happened</b>${s.points.map(p => `<div class="pitem">— ${esc(p.text)} <a class="ts mono" href="javascript:void 0" onmouseenter="thl('${esc(p.source_at)}')">▸ ${esc(p.source_at)}</a>${p.grounded ? "" : ` <span class="flag fail">✗ no message at this time</span>`}</div>`).join("")}</div>
         <div class="psec" style="margin-top:10px"><b>Status</b><div>${esc(s.status)}</div></div>
         <div class="psec" style="margin-top:10px"><b>Next step</b><div>${esc(s.next_step)}</div></div></div></div>`;
   }
-  const clusters = `<h2>Recurring incidents <span class="count">system &amp; integration tickets, similar wording within 72 h</span></h2>` + (rc.map(c => `<div class="card finding sev-medium" style="margin-bottom:12px">
+  const clusters = `<h2>Repeat problems <span class="count">the same system issue reported again and again within 72 hours</span></h2>` + (rc.map(c => `<div class="card finding sev-medium" style="margin-bottom:12px">
     <div class="hd">${pill(c.tickets + " tickets", "p-warn")}<span class="title">${esc(c.subject)}</span><span class="hint">${c.days.map(fmtDate).join(", ")} · ${esc(c.hours)} · ${c.insurers.length} insurers · ${Math.round(c.minutes_spent / 60)} h of desk time</span></div>
     <div class="detail"><b>Suggested root cause</b> ${pill(c.root_cause.kind, "p-info")}<div>${esc(c.root_cause.text)}</div>${c.root_cause.source ? `<div class="hint">From the thread of ${esc(c.root_cause.source)}</div>` : ""}</div>
     <div class="hint mono">${c.ids.map(esc).join(" · ")}</div></div>`).join("") || `<div class="hint">None found.</div>`);
-  $("#main").innerHTML = itsmHead() + itsmTabs("#/itsm/agent") + caps + sum + clusters;
+  $("#main").innerHTML = itsmHead() + itsmTabs("#/itsm/agent") + caps + picker + sum + clusters;
 }
 function thl(at) {
   document.querySelectorAll(".seg.on").forEach(e => e.classList.remove("on"));
@@ -1073,11 +1206,11 @@ async function route() {
   const h = location.hash || "#/home";
   try {
     if (h.startsWith("#/app/")) await viewApp(decodeURIComponent(h.slice(6)));
-    else if (h === "#/new") viewNew();
+    else if (h === "#/new") { if (!state.examples) state.examples = (await api("/api/examples")).examples; viewNew(); }
     else if (h.startsWith("#/uc/")) h === "#/uc/06" ? await viewMeet() : viewUC(h.slice(5));
     else if (h.startsWith("#/dup")) await viewDup(h.length > 6 ? decodeURIComponent(h.slice(6)) : null);
     else if (h === "#/damage") await viewDamage();
-    else if (h.startsWith("#/itsm")) await viewItsm(h.split("/")[2]);
+    else if (h.startsWith("#/itsm")) await viewItsm(h.split("/")[2], h.split("/")[3] && decodeURIComponent(h.split("/")[3]));
     else if (h.startsWith("#/legal")) await viewLegal(h.length > 8 ? decodeURIComponent(h.slice(8)) : null);
     else if (h.startsWith("#/meet")) await viewMeet(h.length > 7 ? decodeURIComponent(h.slice(7)) : null);
     else if (h === "#/queue") await viewQueue();
@@ -1086,12 +1219,6 @@ async function route() {
   } catch (e) { $("#main").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 window.addEventListener("hashchange", route);
-$("#runAllBtn").onclick = async () => {
-  const b = $("#runAllBtn"); b.disabled = true; b.innerHTML = `<span class="spin"></span> Running…`;
-  try { const r = await api(`/api/run-all?actor=${encodeURIComponent(reviewer())}`, {method: "POST"}); if (r.errors.length) toast(r.errors.join("; ")); await loadApps(); await route(); }
-  catch (e) { toast(e.message); }
-  b.disabled = false; b.textContent = "Run sample applications";
-};
 $("#resetBtn").onclick = async () => {
   if (!confirm("Clear decisions, certificates, uploaded applications and the audit trail?")) return;
   await api("/api/reset", {method: "POST"}); state.draft = {files: {}, names: {}, prefill: null}; await loadApps(); location.hash = "#/home"; route();
